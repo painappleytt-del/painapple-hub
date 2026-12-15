@@ -310,9 +310,9 @@
   <!-- STREAMING TONIGHT -->
   <div class="stream-banner" role="region" aria-label="Stream schedule on Twitch">
     <div>
-      <span class="live-dot"><i></i> Next stream — Wednesday 16 December</span>
+      <span class="live-dot"><i></i> <span class="next-hunt">NEXT HUNT — Mon · Wed · Fri 19:00 SAST</span></span>
       <h2>Live Mon · Wed · Fri <em>19:00–22:00</em></h2>
-      <p><strong>Next stream: Wednesday 16 December 2026, 19:00–22:00 SAST</strong> — PainApple Pandemonium, live with PainApple_TV. Streams run every Monday, Wednesday and Friday, 7–10pm SAST. Follow the channel so you get the go-live ping.</p>
+      <p><strong class="next-hunt">Next stream Mon · Wed · Fri, 19:00–22:00 SAST</strong> — PainApple Pandemonium, live with PainApple_TV. Streams run every Monday, Wednesday and Friday, 7–10pm SAST. Follow the channel so you get the go-live ping.</p>
     </div>
     <a class="btn btn-twitch" href="https://www.twitch.tv/painapple_tv" target="_blank" rel="noopener">Follow PainApple_TV on Twitch →</a>
   </div>
@@ -401,7 +401,7 @@
       <a class="follow-card tw" href="https://www.twitch.tv/painapple_tv" target="_blank" rel="noopener">
         <span class="platform">Twitch — Live Mon · Wed · Fri</span>
         <span class="handle">PainApple_TV</span>
-        <span class="desc">PainApple Pandemonium streams every Monday, Wednesday and Friday, <strong>19:00–22:00 SAST</strong>. Next stream Wednesday 16 December. Follow so you get the go-live ping.</span>
+        <span class="desc">PainApple Pandemonium streams every Monday, Wednesday and Friday, <strong>19:00–22:00 SAST</strong>. <span class="next-hunt">Next stream Mon · Wed · Fri 19:00 SAST</span>. Follow so you get the go-live ping.</span>
         <span class="cta">Follow on Twitch →</span>
       </a>
       <a class="follow-card dc" href="https://discord.gg/CgXexY4Ky9" target="_blank" rel="noopener">
@@ -620,7 +620,7 @@
   <div class="wrap">
     <div>
       <strong>Pain<span>Apple</span></strong>
-      <p>ThePainApple on YouTube • @painapple_tv on TikTok and Instagram • PainApple_TV on Twitch • Just Shoot It on Discord. Live every Monday, Wednesday and Friday, 19:00–22:00 SAST — next stream Wednesday 16 December.</p>
+      <p>ThePainApple on YouTube • @painapple_tv on TikTok and Instagram • PainApple_TV on Twitch • Just Shoot It on Discord. Live every Monday, Wednesday and Friday, 19:00–22:00 SAST — <span class="next-hunt">next stream Mon · Wed · Fri 19:00 SAST</span>.</p>
     </div>
     <nav aria-label="Footer">
       <a href="https://www.twitch.tv/painapple_tv" target="_blank" rel="noopener">Live on Twitch — Mon · Wed · Fri, 19:00–22:00 SAST</a>
@@ -657,6 +657,31 @@
       });
     });
   })();
+</script>
+<script>
+(function(){
+  function sastNow(){return new Date(new Date().toLocaleString('en-US',{timeZone:'Africa/Johannesburg'}));}
+  function nextStream(){
+    var n=sastNow();
+    for(var i=0;i<8;i++){var d=new Date(n);d.setDate(n.getDate()+i);d.setHours(19,0,0,0);
+      if([1,3,5].includes(d.getDay())){
+        var end=new Date(d);end.setHours(22,0,0,0);
+        if(n>=d&&n<end)return{live:true,at:d};
+        if(d>n)return{live:false,at:d};
+      }}
+  }
+  function tick(){
+    var n=sastNow(),x=nextStream();if(!x)return;
+    var days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mons=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var label=days[x.at.getDay()]+' '+x.at.getDate()+' '+mons[x.at.getMonth()]+' 19:00 SAST';
+    var txt;
+    if(x.live){txt='LIVE NOW — PainApple Pandemonium until 22:00 SAST';}
+    else{var ms=x.at-n,h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),sec=Math.floor(ms%60000/1000);
+      txt='NEXT HUNT — '+label+' · '+h+'h '+m+'m '+sec+'s';}
+    document.querySelectorAll('.next-hunt').forEach(function(e){e.textContent=txt;});
+  }
+  tick();setInterval(tick,1000);
+})();
 </script>
 </body>
 </html>
