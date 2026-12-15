@@ -614,6 +614,34 @@
     </div>
   </section>
 
+<section id="submit"><div class="section-head"><h2>Caught something <em>cursed?</em></h2><p>Send your best moment. If it makes me scream, it might end up on the channel. Or request a game for Pain to play.</p></div>
+<div style="display:flex;gap:8px;margin-bottom:12px"><button type="button" class="filter-btn" data-form-tab="clip" aria-pressed="true">Submit a Clip</button><button type="button" class="filter-btn" data-form-tab="game" aria-pressed="false">Request a Game</button></div>
+<form id="hubForm" novalidate>
+<label>Your name <input name="name" maxlength="40" required placeholder="Pain's biggest fan"></label>
+<label>Game <input name="game" maxlength="80" required placeholder="The Mortuary Assistant"></label>
+<label id="linkLabel">Clip link <input name="link" type="url" maxlength="300" placeholder="https://youtube.com/shorts/..."></label>
+<label>Short message <textarea name="message" maxlength="500" placeholder="What happened and why is it unhinged?"></textarea></label>
+<input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+<button type="submit" class="btn">SEND IT TO PAIN</button>
+<p id="formMsg" role="status"></p>
+<p>Submissions go to Pain's Discord. Don't send passwords or personal info.</p>
+</form></section>
+<script>
+(function(){
+ var ENDPOINT="https://painapple-hub-forms.painapple.workers.dev",mode="clip",started=Date.now();
+ document.querySelectorAll('[data-form-tab]').forEach(function(b){b.addEventListener('click',function(){mode=b.dataset.formTab;document.querySelectorAll('[data-form-tab]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});document.getElementById('linkLabel').firstChild.textContent=mode==='clip'?'Clip link ':'Link (optional) ';});});
+ document.getElementById('hubForm').addEventListener('submit',async function(e){e.preventDefault();var f=e.target,m=document.getElementById('formMsg');
+  if(f.website.value||Date.now()-started<3000)return;
+  if(Date.now()-(+localStorage.getItem('hubFormAt')||0)<60000){m.textContent='Wait a minute before sending again.';return;}
+  var data={type:mode,name:f.name.value.trim(),game:f.game.value.trim(),link:f.link.value.trim(),message:f.message.value.trim()};
+  if(!data.name||!data.game||(mode==='clip'&&!/^https?:\/\//.test(data.link))){m.textContent='Fill name, game and a valid clip link.';return;}
+  m.textContent='Sending…';
+  try{var r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw 0;
+   localStorage.setItem('hubFormAt',Date.now());f.reset();m.textContent='Sent to Pain 🍍';}
+  catch(_){m.textContent='Could not send — try again later.';}
+ });
+})();
+</script>
 </main>
 
 <footer>
