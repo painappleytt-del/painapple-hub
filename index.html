@@ -264,8 +264,8 @@
   .submit-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0}
   .submit-tabs button{font-family:Oswald,sans-serif;font-size:1rem;letter-spacing:.08em;text-transform:uppercase;padding:14px;background:#0a0e07;color:var(--ink-2);border:1px solid var(--line);cursor:pointer}
   .submit-tabs button[aria-pressed="true"]{background:var(--yellow);color:#141a08;border-color:var(--yellow);font-weight:700}
-  #hubForm{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  #hubForm label{display:grid;gap:7px;font-weight:700;color:var(--ink)}
+  #hubForm{display:grid;grid-template-columns:1fr;gap:16px}
+  #hubForm label{display:grid;grid-template-columns:1fr;gap:7px;font-weight:700;color:var(--ink);width:100%}
   #hubForm .full{grid-column:1/-1}
   #hubForm input,#hubForm textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#090c06;border:1px solid var(--line);padding:14px;border-radius:2px}
   #hubForm input:focus,#hubForm textarea:focus{outline:2px solid var(--yellow);border-color:var(--yellow)}
@@ -353,10 +353,10 @@
         <button type="button" data-form-tab="game" aria-pressed="false">🎮 Request a Game</button>
       </div>
       <form id="hubForm" novalidate>
-        <label>Your name <input name="name" maxlength="40" autocomplete="name" required placeholder="e.g. Pain's biggest fan"></label>
-        <label><span id="gameLabel">Game in the clip</span> <input name="game" maxlength="80" required placeholder="e.g. The Mortuary Assistant"></label>
-        <label class="full"><span id="linkLabel">Clip link</span> <input name="link" type="text" inputmode="url" maxlength="300" placeholder="Paste your YouTube / TikTok / Twitch clip link"><span class="hint" id="linkHint">Just paste the link — we'll sort out the https:// part.</span></label>
-        <label class="full">Short message <textarea name="message" maxlength="500" placeholder="What happened, and why is it unhinged?"></textarea></label>
+        <label><span>Your name</span><input name="name" maxlength="40" autocomplete="name" required placeholder="e.g. Pain's biggest fan"></label>
+        <label><span id="gameLabel">Game</span><input name="game" maxlength="80" required placeholder="e.g. The Mortuary Assistant"></label>
+        <label><span id="linkLabel">Clip link</span><input name="link" type="text" inputmode="url" maxlength="300" placeholder="Paste your YouTube / TikTok / Twitch clip link"><span class="hint" id="linkHint">Just paste the link — we'll sort out the https:// part.</span></label>
+        <label><span>Message</span><textarea name="message" maxlength="500" placeholder="What happened, and why is it unhinged?"></textarea></label>
         <button type="submit" class="btn btn-yellow" id="hubSubmit">🍍 Send it to Pain</button>
         <p id="formMsg" role="status" aria-live="polite"></p>
         <p class="submit-note">Goes straight to Pain's private Discord. This isn't a chat, so he won't reply here — but the best clips and games get picked. Don't send passwords or personal info.</p>
@@ -369,7 +369,7 @@
  var form=document.getElementById('hubForm'),msg=document.getElementById('formMsg'),btn=document.getElementById('hubSubmit');
  function setMode(m){mode=m;
   document.querySelectorAll('[data-form-tab]').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.formTab===m))});
-  document.getElementById('gameLabel').textContent=m==='clip'?'Game in the clip':'Game you want Pain to play';
+  document.getElementById('gameLabel').textContent='Game';
   document.getElementById('linkLabel').textContent=m==='clip'?'Clip link':'Link (optional)';
   document.getElementById('linkHint').textContent=m==='clip'?"Just paste the link — we'll sort out the https:// part.":'Steam / store link if you have one — optional.';
   form.game.placeholder=m==='clip'?'e.g. The Mortuary Assistant':'e.g. Devour';
