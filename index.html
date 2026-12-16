@@ -256,27 +256,25 @@
     color:var(--muted);text-align:center;padding:20px 16px 30px;margin:0}
 
   /* SUBMIT */
-  .submit-card{background:linear-gradient(160deg,#171e10,#0d1109 65%);border:1px solid var(--olive);padding:26px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
-  .submit-card .kicker{font-family:"IBM Plex Mono",monospace;letter-spacing:.3em;color:var(--yellow);font-size:.72rem;text-transform:uppercase;margin:0 0 8px}
-  .submit-card h2{font-family:Oswald,sans-serif;font-size:clamp(2rem,5vw,3.2rem);line-height:1;text-transform:uppercase;margin:0}
-  .submit-card h2 em{color:var(--yellow);font-style:normal}
-  .submit-card .sub{color:var(--ink-2);font-size:1.05rem;max-width:640px}
-  .submit-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0}
-  .submit-tabs button{font-family:Oswald,sans-serif;font-size:1rem;letter-spacing:.08em;text-transform:uppercase;padding:14px;background:#0a0e07;color:var(--ink-2);border:1px solid var(--line);cursor:pointer}
-  .submit-tabs button[aria-pressed="true"]{background:var(--yellow);color:#141a08;border-color:var(--yellow);font-weight:700}
-  #hubForm{display:grid;grid-template-columns:1fr;gap:16px}
-  #hubForm label{display:grid;grid-template-columns:1fr;gap:7px;font-weight:700;color:var(--ink);width:100%}
-  #hubForm .full{grid-column:1/-1}
-  #hubForm input,#hubForm textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#090c06;border:1px solid var(--line);padding:14px;border-radius:2px}
-  #hubForm input:focus,#hubForm textarea:focus{outline:2px solid var(--yellow);border-color:var(--yellow)}
-  #hubForm textarea{min-height:96px;resize:vertical}
-  #hubForm .hint{font-weight:400;color:var(--muted);font-size:.88rem}
-  #hubSubmit{grid-column:1/-1;width:100%;font-size:1.05rem;padding:16px;cursor:pointer}
-  #hubSubmit:disabled{opacity:.6;cursor:wait}
-  #formMsg{grid-column:1/-1;margin:0;padding:0;font-weight:800}
-  #formMsg.ok{color:#b7e26b}#formMsg.err{color:#ff8a7a}
-  .submit-note{grid-column:1/-1;margin:0;color:var(--muted);font-size:.9rem}
-  @media(max-width:640px){.submit-card{padding:20px 16px}#hubForm{grid-template-columns:1fr}.submit-tabs{grid-template-columns:1fr 1fr}}
+  .submit-stack{display:grid;grid-template-columns:1fr;gap:28px}
+  .submit-card{background:linear-gradient(165deg,#171c0f,#0c0f08 70%);border:1px solid rgba(255,212,0,.22);border-radius:24px;padding:34px;box-shadow:0 18px 50px rgba(0,0,0,.4)}
+  .submit-card .kicker{font-family:"IBM Plex Mono",monospace;letter-spacing:.35em;color:var(--yellow);font-size:.78rem;font-weight:700;text-transform:uppercase;margin:0 0 12px}
+  .submit-card h2{font-family:Oswald,sans-serif;font-size:clamp(2.4rem,6vw,4rem);line-height:1.02;text-transform:uppercase;color:#fff;margin:0}
+  .submit-card .sub{color:var(--ink-2);font-size:1.05rem;line-height:1.55;max-width:680px;margin:14px 0 0}
+  .hubForm{display:grid;grid-template-columns:1fr;gap:18px;margin-top:28px}
+  .hubForm label{display:grid;grid-template-columns:1fr;gap:8px;width:100%}
+  .hubForm label>span{font-family:"IBM Plex Mono",monospace;font-size:.78rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#e8e6d5}
+  .hubForm input,.hubForm textarea{width:100%;font:inherit;font-size:16px;color:#fff;background:#090c06;border:1px solid #2c331e;border-radius:12px;padding:16px}
+  .hubForm input::placeholder,.hubForm textarea::placeholder{color:#7d806f}
+  .hubForm input:focus,.hubForm textarea:focus{outline:2px solid var(--yellow);border-color:var(--yellow)}
+  .hubForm textarea{min-height:110px;resize:vertical}
+  .hubSubmit{width:100%;border:0;border-radius:999px;background:var(--yellow);color:#141a08;font-family:Oswald,sans-serif;font-size:1.15rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:18px 24px;cursor:pointer}
+  .hubSubmit:hover{filter:brightness(1.06)}
+  .hubSubmit:disabled{opacity:.6;cursor:wait}
+  .formMsg{margin:0;font-weight:800}
+  .formMsg.ok{color:#b7e26b}.formMsg.err{color:#ff8a7a}
+  .submit-note{margin:0;color:var(--muted);font-size:.9rem;line-height:1.5}
+  @media(max-width:640px){.submit-card{padding:24px 18px;border-radius:20px}}
 </style>
 </head>
 <body>
@@ -344,41 +342,40 @@
 
   <!-- SUBMIT A CLIP / REQUEST A GAME -->
   <section id="submit" aria-label="Submit a clip or request a game">
+   <div class="submit-stack">
     <div class="submit-card">
-      <p class="kicker">🍍 Fans, this one's for you</p>
-      <h2>Caught something <em>cursed?</em></h2>
-      <p class="sub">Send Pain your best clip moment — if it makes him scream, it might end up on the channel. Or request the next game he should play. No account needed, takes 20 seconds.</p>
-      <div class="submit-tabs" role="group" aria-label="Choose submission type">
-        <button type="button" data-form-tab="clip" aria-pressed="true">🎬 Submit a Clip</button>
-        <button type="button" data-form-tab="game" aria-pressed="false">🎮 Request a Game</button>
-      </div>
-      <form id="hubForm" novalidate>
-        <label><span>Your name</span><input name="name" maxlength="40" autocomplete="name" required placeholder="e.g. Pain's biggest fan"></label>
-        <label><span id="gameLabel">Game</span><input name="game" maxlength="80" required placeholder="e.g. The Mortuary Assistant"></label>
-        <label><span id="linkLabel">Clip link</span><input name="link" type="text" inputmode="url" maxlength="300" placeholder="Paste your YouTube / TikTok / Twitch clip link"><span class="hint" id="linkHint">Just paste the link — we'll sort out the https:// part.</span></label>
-        <label><span>Message</span><textarea name="message" maxlength="500" placeholder="What happened, and why is it unhinged?"></textarea></label>
-        <button type="submit" class="btn btn-yellow" id="hubSubmit">🍍 Send it to Pain</button>
-        <p id="formMsg" role="status" aria-live="polite"></p>
+      <p class="kicker">Submit a clip</p>
+      <h2>Caught something cursed?</h2>
+      <p class="sub">Send Pain your best clip moment — if it makes him scream, it might end up on the channel. No account needed, takes 20 seconds.</p>
+      <form class="hubForm" data-type="clip" novalidate>
+        <label><span>Your name</span><input name="name" maxlength="40" autocomplete="name" required placeholder="Pain's biggest fan"></label>
+        <label><span>Game</span><input name="game" maxlength="80" required placeholder="The Mortuary Assistant"></label>
+        <label><span>Clip link</span><input name="link" type="text" inputmode="url" maxlength="300" placeholder="https://youtube.com/shorts/..."></label>
+        <label><span>Short message</span><textarea name="message" maxlength="500" placeholder="What happened..."></textarea></label>
+        <button type="submit" class="hubSubmit" data-label="Send it to Pain">Send it to Pain</button>
+        <p class="formMsg" role="status" aria-live="polite"></p>
         <p class="submit-note">Goes straight to Pain's private Discord. This isn't a chat, so he won't reply here — but the best clips and games get picked. Don't send passwords or personal info.</p>
       </form>
     </div>
+    <div class="submit-card">
+      <p class="kicker">Request a game</p>
+      <h2>What should Pain play next?</h2>
+      <p class="sub">Tell Pain which game he should play next — the scarier, the better. No account needed, takes 20 seconds.</p>
+      <form class="hubForm" data-type="game" novalidate>
+        <label><span>Your name</span><input name="name" maxlength="40" autocomplete="name" required placeholder="Pain's biggest fan"></label>
+        <label><span>Game</span><input name="game" maxlength="80" required placeholder="Devour"></label>
+        <label><span>Link (optional)</span><input name="link" type="text" inputmode="url" maxlength="300" placeholder="https://store.steampowered.com/app/..."></label>
+        <label><span>Short message</span><textarea name="message" maxlength="500" placeholder="Why should Pain play it?..."></textarea></label>
+        <button type="submit" class="hubSubmit" data-label="Request this game">Request this game</button>
+        <p class="formMsg" role="status" aria-live="polite"></p>
+        <p class="submit-note">Goes straight to Pain's private Discord. This isn't a chat, so he won't reply here — but the best clips and games get picked. Don't send passwords or personal info.</p>
+      </form>
+    </div>
+   </div>
   </section>
 <script>
 (function(){
- var ENDPOINT="https://painapple-hub-forms.painapple.workers.dev",mode="clip";
- var form=document.getElementById('hubForm'),msg=document.getElementById('formMsg'),btn=document.getElementById('hubSubmit');
- function setMode(m){mode=m;
-  document.querySelectorAll('[data-form-tab]').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.formTab===m))});
-  document.getElementById('gameLabel').textContent='Game';
-  document.getElementById('linkLabel').textContent=m==='clip'?'Clip link':'Link (optional)';
-  document.getElementById('linkHint').textContent=m==='clip'?"Just paste the link — we'll sort out the https:// part.":'Steam / store link if you have one — optional.';
-  form.game.placeholder=m==='clip'?'e.g. The Mortuary Assistant':'e.g. Devour';
-  form.message.placeholder=m==='clip'?'What happened, and why is it unhinged?':'Why should Pain play it? Scare him.';
-  btn.textContent=m==='clip'?'🍍 Send it to Pain':'🎮 Request this game';
-  msg.textContent='';msg.className='';
- }
- document.querySelectorAll('[data-form-tab]').forEach(function(b){b.addEventListener('click',function(){setMode(b.dataset.formTab)})});
- function fail(t,field){msg.textContent=t;msg.className='err';if(field){field.focus();field.scrollIntoView({block:'center',behavior:'smooth'})}}
+ var ENDPOINT="https://painapple-hub-forms.painapple.workers.dev";
  async function send(data){
   var last;
   for(var i=0;i<3;i++){
@@ -394,25 +391,29 @@
   }
   throw last||new Error('Network error');
  }
- form.addEventListener('submit',async function(e){
-  e.preventDefault();
-  var name=form.name.value.trim(),game=form.game.value.trim(),link=form.link.value.trim(),message=form.message.value.trim();
-  if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
-  if(!name)return fail('Please add your name so Pain knows who sent it.',form.name);
-  if(!game)return fail(mode==='clip'?'Please add the game in the clip.':'Please add the game you want Pain to play.',form.game);
-  if(mode==='clip'&&!link)return fail('Please paste your clip link.',form.link);
-  if(link&&!/^https?:\/\/[^\s.]+\.[^\s]+/i.test(link))return fail("That link doesn't look right — check it and try again.",form.link);
-  btn.disabled=true;btn.textContent='Sending…';msg.textContent='Sending to Pain…';msg.className='';
-  try{
-   await send({type:mode,name:name,game:game,link:link,message:message});
-   form.reset();msg.textContent=mode==='clip'?'Sent to Pain 🍍 Thanks! If it makes him scream, you might see it on the channel.':'Game request sent 🎮 Thanks! Pain will see it in Discord.';
-   msg.className='ok';
-  }catch(err){
-   msg.textContent='Could not send just now — your text is still here, tap Send again in a moment. ('+(err&&err.message?err.message:'connection problem')+')';
-   msg.className='err';
-  }finally{
-   btn.disabled=false;btn.textContent=mode==='clip'?'🍍 Send it to Pain':'🎮 Request this game';
-  }
+ document.querySelectorAll('.hubForm').forEach(function(form){
+  var mode=form.dataset.type,msg=form.querySelector('.formMsg'),btn=form.querySelector('.hubSubmit');
+  function fail(t,field){msg.textContent=t;msg.className='formMsg err';if(field){field.focus();field.scrollIntoView({block:'center',behavior:'smooth'})}}
+  form.addEventListener('submit',async function(e){
+   e.preventDefault();
+   var name=form.name.value.trim(),game=form.game.value.trim(),link=form.link.value.trim(),message=form.message.value.trim();
+   if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
+   if(!name)return fail('Please add your name so Pain knows who sent it.',form.name);
+   if(!game)return fail(mode==='clip'?'Please add the game in the clip.':'Please add the game you want Pain to play.',form.game);
+   if(mode==='clip'&&!link)return fail('Please paste your clip link.',form.link);
+   if(link&&!/^https?:\/\/[^\s.]+\.[^\s]+/i.test(link))return fail("That link doesn't look right — check it and try again.",form.link);
+   btn.disabled=true;btn.textContent='Sending…';msg.textContent='Sending to Pain…';msg.className='formMsg';
+   try{
+    await send({type:mode,name:name,game:game,link:link,message:message});
+    form.reset();msg.textContent=mode==='clip'?'Sent to Pain 🍍 Thanks! If it makes him scream, you might see it on the channel.':'Game request sent 🎮 Thanks! Pain will see it in Discord.';
+    msg.className='formMsg ok';
+   }catch(err){
+    msg.textContent='Could not send just now — your text is still here, tap Send again in a moment. ('+(err&&err.message?err.message:'connection problem')+')';
+    msg.className='formMsg err';
+   }finally{
+    btn.disabled=false;btn.textContent=btn.dataset.label;
+   }
+  });
  });
 })();
 </script>
