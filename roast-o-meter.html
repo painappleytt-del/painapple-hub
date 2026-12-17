@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><style>
 *{margin:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
 body{width:480px;height:560px;overflow:hidden;background:transparent;color:#fff}
 #box{position:relative;width:460px;height:540px;margin:10px;padding:20px 22px;border-radius:18px;background:linear-gradient(160deg,rgba(35,0,65,.94),rgba(12,0,28,.94));border:3px solid #d4af37;box-shadow:0 0 28px rgba(212,175,55,.45),inset 0 0 30px rgba(139,47,201,.35);overflow:hidden}
@@ -61,6 +61,8 @@ function judge(text){
  if(target&&themes>=3&&struct>=3&&words.length>=16)s=Math.max(s,100);
  return{score:Math.max(0,Math.min(100,Math.round(s))),why:hits.join(' • ')||'no target, no punch'};
 }
+const ROASTBACK=[u=>u+', that roast was so weak Pain felt safer. Embarrassing.',u=>'Judge Wall-E: '+u+', sit down. That was a compliment with extra steps.',u=>u+', chat just watched you miss harder than Pain. Historic.',u=>'Weak, '+u+'. Even West read that and felt smarter.',u=>u+', that roast needs a respawn and a tutorial.',u=>'Judge Wall-E sentences '+u+' to watch Pain aim for an hour.'];
+function judgeRoastBack(u){return ROASTBACK[Math.floor(Math.random()*ROASTBACK.length)](u);}
 function verdict(v){return v>=100?'☠️ 100/100! PAIN HAS BEEN DESTROYED!':v>=85?'🔥🔥 SAVAGE! Judge Wall-E felt that one!':v>=70?'🔥 DAMNNNNN! That landed HARD!':v>=55?'😂 Ouch! Proper roast!':v>=40?'👀 Decent. Pain felt a breeze.':v>=25?'😏 Weak sauce. Try harder.':'😴 Pathetic. Pain survived easily.';}
 function sparks(){for(let i=0;i<34;i++){const el=document.createElement('div');el.className='spark';el.style.left='230px';el.style.top='150px';$('box').appendChild(el);
  const a=Math.random()*Math.PI*2,d=100+Math.random()*190;
@@ -74,7 +76,7 @@ function roast(user,text){
  const now=Date.now();if(cool[user]&&now-cool[user]<15000)return;cool[user]=now;
  const{score,why}=judge(text);
  $('fill').style.width=score+'%';$('pct').textContent=score+' / 100';
- $('verdict').textContent='⚖️ Judge Wall-E verdict: '+verdict(score);
+ $('verdict').textContent=score<40?'⚖️ '+judgeRoastBack(user):'⚖️ Judge Wall-E verdict: '+verdict(score);
  if(score>best.score)best={user,score,text};
  $('roast').textContent=best.score?best.user+' ('+best.score+'): “'+best.text+'”':'Type !roast + your best shot at Pain!';
  $('meta').textContent='👑 Best roast: '+best.user+' ('+best.score+')  •  🏆 Royalty: '+royalty;
@@ -99,6 +101,6 @@ ws.onmessage=e=>{e.data.split('\r\n').forEach(line=>{
  else if(TARGETS.some(x=>t.includes(x))&&Object.values(THEMES).flat().some(w=>t.includes(w))&&raw.split(/\s+/).length>=6)roast(user,raw);
 });};
 ws.onclose=()=>setTimeout(connect,3000);}
-connect();
+connect();setTimeout(()=>location.reload(),30*60*1000);
 })();
 </script></body></html>
