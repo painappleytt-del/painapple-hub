@@ -1,0 +1,42 @@
+<!DOCTYPE html><html><head><meta charset=utf-8><meta http-equiv="Cache-Control" content="no-cache"><style>*{margin:0;box-sizing:border-box;font-family:Arial}body{width:520px;height:300px;overflow:hidden;background:transparent;color:#fff}#box{width:500px;height:280px;margin:10px;padding:20px;border-radius:18px;background:linear-gradient(160deg,rgba(35,0,65,.95),rgba(12,0,28,.95));border:3px solid #d4af37;box-shadow:0 0 28px rgba(212,175,55,.45)}h1{font-size:32px;color:#ffd75e;text-align:center}#list{margin-top:14px}.row{display:flex;justify-content:space-between;font-size:26px;font-weight:900;padding:7px 10px;border-bottom:2px solid rgba(255,215,94,.35)}.row b{color:#ffd75e}#sub{margin-top:12px;font-size:20px;font-weight:800;color:#e9d5ff;text-align:center;line-height:1.3}</style></head><body><div id=box><h1>🏆 ROAST LEADERBOARD</h1><div id=list><div class=row><span>— waiting for roasts —</span><b></b></div></div><div id=sub>Top roast gets a shoutout 👑</div></div><script>(function(){const $=id=>document.getElementById(id);let best={user:'—',score:0,text:''},royalty='—';const seen=new Set(),cool={};const TARGETS=['painapple','pain','bachii','bacchi','gielie','west','burger','ginx','slipperman','chat'];
+const THEMES={bald:['bald','hair','hairline','forehead','shiny','shine','reflect','filter','dome','scalp','barber','solar','sunglasses'],
+aim:['aim','miss','missed','shoot','shot','bullets','crosshair','wall','walls','accuracy','sniper'],
+scared:['scream','screaming','scared','panic','jump scare','horror','zombie','monster','run','running','hide'],
+skill:['skill','die','died','death','respawn','tutorial','noob','useless','carry','carried','revive','clutch','lag','blame'],
+looks:['face','head','thumb','egg','ugly','mirror','camera','webcam'],
+stream:['stream','viewer','viewers','follow','affiliate','clip','content','chat','watch']};
+const STRUCTURE=['so ','that ','like ','more than','even ','still ','never ','always ','because ','than ','would ','could ','only ','first ','again'];
+const BANNED=/\b(nigg\w*|fagg\w*|retard\w*|kys|kill yourself)\b/i;
+// Wall-E judging approximation: target + themes + structure + length + originality.
+function judge(text){
+ const t=' '+text.toLowerCase()+' ',words=text.trim().split(/\s+/).filter(Boolean);
+ if(BANNED.test(text))return{score:0,why:'disqualified'};
+ let s=0;const hits=[];
+ const target=TARGETS.find(x=>t.includes(x)); if(target){s+=14;hits.push('target locked');}
+ let themes=0;for(const k in THEMES){if(THEMES[k].some(w=>t.includes(w))){themes++;}}
+ s+=Math.min(36,themes*12); if(themes>=2)hits.push(themes+' roast themes');
+ const struct=STRUCTURE.filter(w=>t.includes(w)).length; s+=Math.min(20,struct*5);
+ if(struct>=2)hits.push('proper setup + punchline');
+ if(words.length>=8)s+=8; if(words.length>=14)s+=8; if(words.length>=20)s+=6;
+ if(words.length<5)s-=10;
+ if(/[!?]/.test(text))s+=3;
+ if(text===text.toUpperCase()&&words.length>4)s+=2;
+ const key=text.toLowerCase().replace(/[^a-z0-9 ]/g,'').trim();
+ if(seen.has(key)){s=Math.min(s,25);hits.push('copy-paste, originality zero');}
+ else{seen.add(key);s+=8;hits.push('original');}
+ // Rare perfect: long, targeted, multi-theme, structured, original.
+ const savage=['destroyed','embarrassing','useless','pathetic','disaster','funeral','therapy','witness protection','solar','divorce','crime scene','medical'].filter(w=>t.includes(w)).length;
+ s=Math.min(s,92); // 100 must be EXTREMELY savage
+ if(target&&themes>=5&&struct>=5&&words.length>=28&&savage>=2&&!hits.includes('copy-paste, originality zero'))s=100;
+ return{score:Math.max(0,Math.min(100,Math.round(s))),why:hits.join(' • ')||'no target, no punch'};
+}
+const ROASTBACK=[u=>u+', that roast was so weak Pain felt safer. Embarrassing.',u=>'Judge Wall-E: '+u+', sit down. That was a compliment with extra steps.',u=>u+', chat just watched you miss harder than Pain. Historic.',u=>'Weak, '+u+'. Even West read that and felt smarter.',u=>u+', that roast needs a respawn and a tutorial.',u=>'Judge Wall-E sentences '+u+' to watch Pain aim for an hour.'];
+function judgeRoastBack(u){return ROASTBACK[Math.floor(Math.random()*ROASTBACK.length)](u);}
+
+let board={};
+function render(){const rows=Object.entries(board).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ $('list').innerHTML=rows.length?rows.map((r,i)=>'<div class=row><span>'+['🥇','🥈','🥉','4.','5.'][i]+' '+r[0]+'</span><b>'+r[1]+'%</b></div>').join(''):'<div class=row><span>— waiting for roasts —</span><b></b></div>';}
+function roast(user,text){const now=Date.now();if(cool[user]&&now-cool[user]<15000)return;cool[user]=now;const{score}=judge(text);
+ if(!(user in board)||score>board[user])board[user]=score; render();}
+const q=new URLSearchParams(location.search);if(q.has('demo')){setTimeout(()=>roast('Ginx','pain bald lol'),500);setTimeout(()=>roast('Bachii','Pain aims so bad the walls started dodging because even they are scared of his bullets'),1400);setTimeout(()=>roast('westlimited','Pain is so bald his forehead reflects the studio lights like a solar panel and he screams so loud the monster hides'),2300);setTimeout(()=>roast('Burger','Pain is so useless his team revives him out of pity'),3200);}
+function connect(){const ws=new WebSocket('wss://irc-ws.chat.twitch.tv:443');ws.onopen=()=>{ws.send('CAP REQ :twitch.tv/tags');ws.send('NICK justinfan'+Math.floor(Math.random()*99999));ws.send('JOIN #painapple_tv');};ws.onmessage=e=>{e.data.split('\r\n').forEach(line=>{if(line.startsWith('PING')){ws.send('PONG :tmi.twitch.tv');return;}const m=line.match(/^@([^ ]+) :([^!]+)![^ ]+ PRIVMSG #[^ ]+ :(.*)$/);if(!m)return;const dn=(m[1].match(/display-name=([^;]*)/)||[])[1]||m[2];const user=decodeURIComponent(dn),raw=m[3].trim(),t=raw.toLowerCase();if(t.startsWith('!roast '))roast(user,raw.slice(7).trim());else if(TARGETS.some(x=>t.includes(x))&&Object.values(THEMES).flat().some(w=>t.includes(w))&&raw.split(/\s+/).length>=6)roast(user,raw);});};ws.onclose=()=>setTimeout(connect,3000);}connect();setTimeout(()=>location.reload(),30*60*1000);})();</script></body></html>

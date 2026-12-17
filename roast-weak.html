@@ -25,7 +25,9 @@ function judge(text){
  if(seen.has(key)){s=Math.min(s,25);hits.push('copy-paste, originality zero');}
  else{seen.add(key);s+=8;hits.push('original');}
  // Rare perfect: long, targeted, multi-theme, structured, original.
- if(target&&themes>=3&&struct>=3&&words.length>=16)s=Math.max(s,100);
+ const savage=['destroyed','embarrassing','useless','pathetic','disaster','funeral','therapy','witness protection','solar','divorce','crime scene','medical'].filter(w=>t.includes(w)).length;
+ s=Math.min(s,92); // 100 must be EXTREMELY savage
+ if(target&&themes>=5&&struct>=5&&words.length>=28&&savage>=2&&!hits.includes('copy-paste, originality zero'))s=100;
  return{score:Math.max(0,Math.min(100,Math.round(s))),why:hits.join(' • ')||'no target, no punch'};
 }
 const ROASTBACK=[u=>u+', that roast was so weak Pain felt safer. Embarrassing.',u=>'Judge Wall-E: '+u+', sit down. That was a compliment with extra steps.',u=>u+', chat just watched you miss harder than Pain. Historic.',u=>'Weak, '+u+'. Even West read that and felt smarter.',u=>u+', that roast needs a respawn and a tutorial.',u=>'Judge Wall-E sentences '+u+' to watch Pain aim for an hour.'];
