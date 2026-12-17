@@ -1,0 +1,49 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><style>
+*{margin:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{width:1920px;height:57px;overflow:hidden;color:#fff;background:transparent}
+#bar{position:absolute;left:0;right:0;bottom:0;height:57px;background:linear-gradient(90deg,rgba(60,0,20,.95),rgba(120,0,40,.95),rgba(60,0,20,.95));border-top:3px solid #d4af37;display:flex;overflow:hidden}
+#label{background:#c00;font-weight:900;font-size:26px;letter-spacing:2px;padding:13px 24px;white-space:nowrap;z-index:2}
+#viewport{position:relative;flex:1;overflow:hidden}
+.msg{position:absolute;top:13px;left:0;white-space:nowrap;font-size:28px;font-weight:700;will-change:transform}
+.user{font-weight:900;color:#ffd75e}
+</style></head><body><div id="bar"><div id="label">🔥 ROASTS</div><div id="viewport"></div></div>
+<script>
+(function(){
+const vp=document.getElementById('viewport'),SPEED=150,GAP=80;
+let items=[],last=performance.now(),idleTimer=null;
+function add(u,t){
+ const d=document.createElement('span');d.className='msg';
+ d.innerHTML='<span class="user"></span> <span class="text"></span><span style="color:#d4af37"> &nbsp;+++&nbsp; </span>';
+ d.querySelector('.user').textContent=u+':';d.querySelector('.text').textContent=t;
+ vp.appendChild(d);const w=d.offsetWidth;
+ let x=vp.clientWidth+20;
+ if(items.length){const tail=items[items.length-1];x=Math.max(x,tail.x+tail.w+GAP);}
+ items.push({el:d,x,w});
+}
+function idle(){if(!items.length)add('Judge Wall-E','Type !roast + your roast in chat — leaders get a shoutout + leaderboard spot!');}
+idle();idleTimer=setInterval(idle,20000);
+function tick(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+ for(const it of items){it.x-=SPEED*dt;it.el.style.transform='translateX('+it.x+'px)';}
+ while(items.length&&items[0].x+items[0].w<0){items[0].el.remove();items.shift();}
+ requestAnimationFrame(tick);}
+requestAnimationFrame(tick);
+const TARGETS=['painapple','pain','bachii','bacchi','gielie','west','burger','ginx','slipperman','chat'];
+const THEMES=['bald','hair','forehead','shiny','filter','aim','miss','scream','scared','panic','skill','die','useless','carry','lag','blame','face','head','stream','viewer'];
+if(new URLSearchParams(location.search).has('demo')){
+ setTimeout(()=>add('Bachii','Pain aims so bad the walls started dodging because even they are scared'),500);
+ setTimeout(()=>add('westlimited','Pain is so bald his forehead reflects the studio lights like a solar panel'),1400);
+}
+function connect(){const ws=new WebSocket('wss://irc-ws.chat.twitch.tv:443');
+ws.onopen=()=>{ws.send('CAP REQ :twitch.tv/tags');ws.send('NICK justinfan'+Math.floor(Math.random()*99999));ws.send('JOIN #painapple_tv');};
+ws.onmessage=e=>{e.data.split('\r\n').forEach(line=>{
+ if(line.startsWith('PING')){ws.send('PONG :tmi.twitch.tv');return;}
+ const m=line.match(/^@([^ ]+) :([^!]+)![^ ]+ PRIVMSG #[^ ]+ :(.*)$/);if(!m)return;
+ const dn=(m[1].match(/display-name=([^;]*)/)||[])[1]||m[2];
+ const user=decodeURIComponent(dn),raw=m[3].trim(),t=raw.toLowerCase();
+ if(t.startsWith('!roast '))add(user,raw.slice(7).trim());
+ else if(TARGETS.some(x=>t.includes(x))&&THEMES.some(w=>t.includes(w))&&raw.split(/\s+/).length>=6)add(user,raw);
+});};
+ws.onclose=()=>setTimeout(connect,3000);}
+connect();setTimeout(()=>location.reload(),30*60*1000);
+})();
+</script></body></html>
