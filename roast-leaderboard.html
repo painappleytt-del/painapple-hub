@@ -2,7 +2,7 @@
 .fitInner{display:block}
 .scrolling .fitInner{animation:fitScroll var(--dur,12s) ease-in-out infinite alternate}
 @keyframes fitScroll{0%,18%{transform:translateY(0)}82%,100%{transform:translateY(var(--shift,0px))}}
-</style></head><body><div id=box><h1>🏆 ROAST LEADERBOARD</h1><div id=list><div class=row><span>— waiting for roasts —</span><b></b></div></div><div id=sub>Top roast gets a shoutout 👑 • resets every stream</div></div><script>(function(){const $=id=>document.getElementById(id);
+</style></head><body><div id=box><h1>🏆 ROAST LEADERBOARD</h1><div id=list><div class=row><span>— waiting for roasts —</span><b></b></div></div><div id=sub>👑 #1 stays • winner's roast joins Breaking News</div></div><script>(function(){const $=id=>document.getElementById(id);
 function fit(el,max,min){if(!el)return;el.classList.remove('scrolling');const inner=el.querySelector('.fitInner');if(!inner)return;const cs=getComputedStyle(el);const avail=el.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);let s=max;el.style.fontSize=s+'px';while(s>min&&inner.scrollHeight>avail){s--;el.style.fontSize=s+'px';}const over=inner.scrollHeight-avail;if(over>2){el.style.setProperty('--shift',(-over)+'px');el.style.setProperty('--dur',Math.max(9,over/16+7)+'s');el.classList.add('scrolling');}}
 function setFit(el,text,max,min){el.textContent='';const i=document.createElement('span');i.className='fitInner';i.textContent=text;el.appendChild(i);fit(el,max,min);}
 function fitLine(el,max,min){let s=max;el.style.fontSize=s+'px';while(s>min&&el.scrollWidth>el.clientWidth){s--;el.style.fontSize=s+'px';}}
@@ -49,36 +49,47 @@ function judge(text){
 const ROASTBACK=[u=>u+', that roast was so weak Pain felt safer. Embarrassing.',u=>'Judge Wall-E: '+u+', sit down. That was a compliment with extra steps.',u=>u+', chat just watched you miss harder than Pain. Historic.',u=>'Weak, '+u+'. Even West read that and felt smarter.',u=>u+', that roast needs a respawn and a tutorial.',u=>'Judge Wall-E sentences '+u+' to watch Pain aim for an hour.'];
 function judgeRoastBack(u){return ROASTBACK[Math.floor(Math.random()*ROASTBACK.length)](u);}
 
-let board={};
-// --- Reset after every stream ---
-// Board persists in localStorage so the 30-min auto-reload / OBS reopen mid-stream
-// does NOT wipe it. Twitch uptime (decapi, CORS-open) tells us the session:
-// offline -> clear; live with a different stream-start than stored -> new stream, clear.
-const LS='roastLeaderboardV2';let sessionStart=0;
+let board={},champion=null;
+const LS='roastLeaderboardV3',WINLS='roastWinnersV1';let sessionStart=0,wasLive=false;
 const IS_DEMO=new URLSearchParams(location.search).has('demo');
-function saveBoard(){if(IS_DEMO)return;try{localStorage.setItem(LS,JSON.stringify({board,sessionStart}));}catch(e){}}
-function loadBoard(){if(IS_DEMO)return;try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d&&d.board){board=d.board;sessionStart=d.sessionStart||0;}}catch(e){}}
-function parseUptime(txt){ // "2 hours, 15 minutes" / "45 minutes" / "1 day, 2 hours"
- let mins=0;const d=txt.match(/(\d+)\s*day/),h=txt.match(/(\d+)\s*hour/),m=txt.match(/(\d+)\s*minute/),s=txt.match(/(\d+)\s*second/);
- if(d)mins+=+d[1]*1440;if(h)mins+=+h[1]*60;if(m)mins+=+m[1];if(s)mins+=+s[1]/60;return mins;}
+function norm(v){return typeof v==='number'?{score:v,text:''}:v;}
+function saveBoard(){if(IS_DEMO)return;try{localStorage.setItem(LS,JSON.stringify({board,sessionStart,champion}));}catch(e){}}
+function loadBoard(){if(IS_DEMO)return;try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d){board={};for(const k in (d.board||{}))board[k]=norm(d.board[k]);sessionStart=d.sessionStart||0;champion=d.champion||null;}}catch(e){}}
+function topEntry(){const r=Object.entries(board).sort((a,b)=>b[1].score-a[1].score)[0];return r?{user:r[0],score:r[1].score,text:r[1].text||''}:null;}
+// End of stream: winner = #1. Only champion stays pinned; everyone else resets.
+// Winning roast saved to roastWinnersV1 (same origin) -> Breaking News reads it into its feed.
+// Wall-E also archives winners into roast-winners.json in the repo after streams (permanent).
+function endStream(){
+ const w=topEntry();
+ if(w&&w.score>0){
+  champion={user:w.user,score:w.score,text:w.text,date:new Date().toISOString().slice(0,10)};
+  try{const wins=JSON.parse(localStorage.getItem(WINLS)||'[]');
+   if(!wins.some(x=>x.user===w.user&&x.text===w.text&&x.date===champion.date)){wins.push(champion);localStorage.setItem(WINLS,JSON.stringify(wins.slice(-50)));}}catch(e){}
+ }
+ board={};sessionStart=0;wasLive=false;saveBoard();render();
+}
+function parseUptime(txt){let mins=0;const d=txt.match(/(\d+)\s*day/),h=txt.match(/(\d+)\s*hour/),m=txt.match(/(\d+)\s*minute/),s2=txt.match(/(\d+)\s*second/);
+ if(d)mins+=+d[1]*1440;if(h)mins+=+h[1]*60;if(m)mins+=+m[1];if(s2)mins+=+s2[1]/60;return mins;}
 async function checkStream(){
  if(IS_DEMO)return;
  try{
   const txt=(await (await fetch('https://decapi.me/twitch/uptime/painapple_tv',{cache:'no-store'})).text()).trim();
-  if(/offline/i.test(txt)){ // stream ended (or not started): leaderboard resets
-   if(Object.keys(board).length||sessionStart){board={};sessionStart=0;saveBoard();render();}
-   return;
-  }
+  if(/offline/i.test(txt)){ if(wasLive||sessionStart||Object.keys(board).length)endStream(); return; }
+  wasLive=true;
   const startEst=Date.now()-parseUptime(txt)*60000;
-  if(sessionStart&&Math.abs(startEst-sessionStart)>10*60000){board={};} // new stream session
+  if(sessionStart&&Math.abs(startEst-sessionStart)>10*60000){endStream();wasLive=true;} // missed end, crown winner, fresh board
   sessionStart=startEst;saveBoard();render();
- }catch(e){/* network hiccup: keep board, retry next poll */}
+ }catch(e){}
 }
 loadBoard();
-function render(){const rows=Object.entries(board).sort((a,b)=>b[1]-a[1]).slice(0,5);const list=$('list');list.textContent='';
- if(!rows.length){const d=document.createElement('div');d.className='row';const s=document.createElement('span');s.className='name';s.textContent='— waiting for roasts —';d.appendChild(s);list.appendChild(d);return;}
- rows.forEach((r,i)=>{const d=document.createElement('div');d.className='row';const s=document.createElement('span');s.className='name';s.textContent=['🥇','🥈','🥉','4.','5.'][i]+' '+r[0];const b=document.createElement('b');b.textContent=r[1]+'%';d.appendChild(s);d.appendChild(b);list.appendChild(d);fitLine(s,24,14);});}
+function render(){const list=$('list');list.textContent='';
+ const rows=Object.entries(board).filter(r=>!champion||r[0]!==champion.user).sort((a,b)=>b[1].score-a[1].score).slice(0,champion?4:5);
+ const add=(label,score)=>{const d=document.createElement('div');d.className='row';const sp=document.createElement('span');sp.className='name';sp.textContent=label;const b=document.createElement('b');b.textContent=score?score+'%':'';d.appendChild(sp);d.appendChild(b);list.appendChild(d);fitLine(sp,24,14);};
+ if(champion)add('👑 '+champion.user+' (champion)',champion.score);
+ if(!rows.length&&!champion)add('— waiting for roasts —',0);
+ else if(!rows.length)add('— beat the champion —',0);
+ rows.forEach((r,i)=>add(['🥇','🥈','🥉','4.','5.'][i]+' '+r[0],r[1].score));}
 function roast(user,text){const now=Date.now();if(cool[user]&&now-cool[user]<15000)return;cool[user]=now;const{score}=judge(text);
- if(!(user in board)||score>board[user])board[user]=score; saveBoard(); render();}
+ if(!(user in board)||score>board[user].score)board[user]={score,text}; saveBoard(); render();}
 const q=new URLSearchParams(location.search);if(q.has('demo')){setTimeout(()=>roast('Ginx','pain bald lol'),500);setTimeout(()=>roast('Bachii','Pain aims so bad the walls started dodging because even they are scared of his bullets'),1400);setTimeout(()=>roast('westlimited','Pain is so bald his forehead reflects the studio lights like a solar panel and he screams so loud the monster hides'),2300);setTimeout(()=>roast('Burger','Pain is so useless his team revives him out of pity'),3200);setTimeout(()=>roast('xX_SuperLongViewerName_Xx','Pain screams at every zombie because the horror owns him'),4100);}
 function connect(){const ws=new WebSocket('wss://irc-ws.chat.twitch.tv:443');ws.onopen=()=>{ws.send('CAP REQ :twitch.tv/tags');ws.send('NICK justinfan'+Math.floor(Math.random()*99999));ws.send('JOIN #painapple_tv');};ws.onmessage=e=>{e.data.split('\r\n').forEach(line=>{if(line.startsWith('PING')){ws.send('PONG :tmi.twitch.tv');return;}const m=line.match(/^@([^ ]+) :([^!]+)![^ ]+ PRIVMSG #[^ ]+ :(.*)$/);if(!m)return;const dn=(m[1].match(/display-name=([^;]*)/)||[])[1]||m[2];const user=decodeURIComponent(dn),raw=m[3].trim(),t=raw.toLowerCase();if(t.startsWith('!roast '))roast(user,raw.slice(7).trim());else if(TARGETS.some(x=>t.includes(x))&&Object.values(THEMES).flat().some(w=>t.includes(w))&&raw.split(/\s+/).length>=6)roast(user,raw);});};ws.onclose=()=>setTimeout(connect,3000);}render();connect();checkStream();setInterval(checkStream,60000);setTimeout(()=>location.reload(),30*60*1000);})();</script></body></html>
