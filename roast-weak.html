@@ -1,4 +1,12 @@
-<!DOCTYPE html><html><head><meta charset=utf-8><meta http-equiv="Cache-Control" content="no-cache"><style>*{margin:0;box-sizing:border-box;font-family:Arial}body{width:520px;height:300px;overflow:hidden;background:transparent;color:#fff}#box{width:500px;height:280px;margin:10px;padding:20px;border-radius:18px;background:linear-gradient(160deg,rgba(35,0,65,.95),rgba(12,0,28,.95));border:3px solid #d4af37;box-shadow:0 0 28px rgba(212,175,55,.45)}h1{font-size:32px;color:#ffd75e;text-align:center}#main{margin-top:16px;font-size:27px;font-weight:900;line-height:1.3;text-align:center}#sub{margin-top:12px;font-size:20px;font-weight:800;color:#e9d5ff;text-align:center;line-height:1.3}</style></head><body><div id=box><h1>⚖️ JUDGE WALL-E</h1><div id=main>Weak roasts get roasted back…</div><div id=sub>Judge Wall-E is watching 👀</div></div><script>(function(){const $=id=>document.getElementById(id);let best={user:'—',score:0,text:''},royalty='—';const seen=new Set(),cool={};const TARGETS=['painapple','pain','bachii','bacchi','gielie','west','burger','ginx','slipperman','chat'];
+<!DOCTYPE html><html><head><meta charset=utf-8><meta http-equiv="Cache-Control" content="no-cache"><style>*{margin:0;box-sizing:border-box;font-family:Arial}body{width:520px;height:300px;overflow:hidden;background:transparent;color:#fff}#box{width:500px;height:280px;margin:10px;padding:14px 18px;border-radius:18px;background:linear-gradient(160deg,rgba(35,0,65,.95),rgba(12,0,28,.95));border:3px solid #d4af37;box-shadow:0 0 28px rgba(212,175,55,.45);overflow:hidden}h1{font-size:30px;line-height:36px;white-space:nowrap;color:#ffd75e;text-align:center}#main{margin-top:10px;font-size:27px;font-weight:900;line-height:1.25;height:88px;text-align:center}#sub{margin-top:10px;font-size:20px;font-weight:800;color:#e9d5ff;text-align:center;line-height:1.3;height:86px}.fit{overflow:hidden;overflow-wrap:anywhere;word-break:break-word}
+.fitInner{display:block}
+.scrolling .fitInner{animation:fitScroll var(--dur,12s) ease-in-out infinite alternate}
+@keyframes fitScroll{0%,18%{transform:translateY(0)}82%,100%{transform:translateY(var(--shift,0px))}}
+</style></head><body><div id=box><h1>⚖️ JUDGE WALL-E</h1><div id=main class=fit>Weak roasts get roasted back…</div><div id=sub class=fit>Judge Wall-E is watching 👀</div></div><script>(function(){const $=id=>document.getElementById(id);
+function fit(el,max,min){if(!el)return;el.classList.remove('scrolling');const inner=el.querySelector('.fitInner');if(!inner)return;const cs=getComputedStyle(el);const avail=el.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);let s=max;el.style.fontSize=s+'px';while(s>min&&inner.scrollHeight>avail){s--;el.style.fontSize=s+'px';}const over=inner.scrollHeight-avail;if(over>2){el.style.setProperty('--shift',(-over)+'px');el.style.setProperty('--dur',Math.max(9,over/16+7)+'s');el.classList.add('scrolling');}}
+function setFit(el,text,max,min){el.textContent='';const i=document.createElement('span');i.className='fitInner';i.textContent=text;el.appendChild(i);fit(el,max,min);}
+function fitLine(el,max,min){let s=max;el.style.fontSize=s+'px';while(s>min&&el.scrollWidth>el.clientWidth){s--;el.style.fontSize=s+'px';}}
+let best={user:'—',score:0,text:''},royalty='—';const seen=new Set(),cool={};const TARGETS=['painapple','pain','bachii','bacchi','gielie','west','burger','ginx','slipperman','chat'];
 const THEMES={bald:['bald','hair','hairline','forehead','shiny','shine','reflect','filter','dome','scalp','barber','solar','sunglasses'],
 aim:['aim','miss','missed','shoot','shot','bullets','crosshair','wall','walls','accuracy','sniper'],
 scared:['scream','screaming','scared','panic','jump scare','horror','zombie','monster','run','running','hide'],
@@ -30,9 +38,25 @@ function judge(text){
  if(target&&themes>=5&&struct>=5&&words.length>=28&&savage>=2&&!hits.includes('copy-paste, originality zero'))s=100;
  return{score:Math.max(0,Math.min(100,Math.round(s))),why:hits.join(' • ')||'no target, no punch'};
 }
-const ROASTBACK=[u=>u+', that roast was so weak Pain felt safer. Embarrassing.',u=>'Judge Wall-E: '+u+', sit down. That was a compliment with extra steps.',u=>u+', chat just watched you miss harder than Pain. Historic.',u=>'Weak, '+u+'. Even West read that and felt smarter.',u=>u+', that roast needs a respawn and a tutorial.',u=>'Judge Wall-E sentences '+u+' to watch Pain aim for an hour.'];
+const ROASTBACK=[
+u=>u+', that roast was so weak Pain just gained confidence. You are the reason the leaderboard needs a basement.',
+u=>'Judge Wall-E: '+u+', I have seen loading screens with better punchlines. Sit down before chat starts feeling sorry for you.',
+u=>u+', you typed that, read it back, and STILL pressed enter. That is the real jump scare tonight.',
+u=>'That was not a roast, '+u+'. That was a cry for help with punctuation.',
+u=>u+', Pain\'s aim is bad, but somehow you missed the entire concept of funny.',
+u=>'Judge Wall-E sentences '+u+' to silence. Your keyboard has suffered enough for one stream.',
+u=>u+', chat just watched you embarrass yourself in 4K. Historic. Somebody clip it for evidence.',
+u=>'Weak, '+u+'. Even the zombies stopped chasing Pain just to laugh at you.',
+u=>u+', your roast had less impact than Pain\'s bullets, and that is saying something truly devastating.',
+u=>'I have judged parking tickets funnier than that, '+u+'. Pay the fine and leave the comedy to chat.',
+u=>u+', you brought a water pistol to a roast war and somehow shot yourself in the foot.',
+u=>'Judge Wall-E: '+u+', that roast died so fast it needs a respawn, a tutorial, and a support group.',
+u=>u+', somewhere a comedy club just locked its doors in case you show up.',
+u=>'That score is so low, '+u+', the meter asked for a raise just for displaying it.',
+u=>u+', Pain survived your roast so easily he is now legally your emotional support streamer.'];
 function judgeRoastBack(u){return ROASTBACK[Math.floor(Math.random()*ROASTBACK.length)](u);}
 
-function roast(user,text){const now=Date.now();if(cool[user]&&now-cool[user]<15000)return;cool[user]=now;const{score}=judge(text);if(score<40){$('main').textContent=judgeRoastBack(user);$('sub').textContent=user+' scored '+score+'/100 — “'+text+'”';}}
-const q=new URLSearchParams(location.search);if(q.has('demo')){setTimeout(()=>roast('Ginx','pain bald lol'),600);setTimeout(()=>roast('westlimited','Pain is so bald his forehead reflects the studio lights like a solar panel, his aim is so bad the zombies feel safe, and he screams so loud even the monster asks him to keep it down'),2500);}
+setFit($('main'),'Weak roasts get roasted back…',27,16);setFit($('sub'),'Judge Wall-E is watching 👀',20,14);
+function roast(user,text){const now=Date.now();if(cool[user]&&now-cool[user]<15000)return;cool[user]=now;const{score}=judge(text);if(score<40){setFit($('main'),judgeRoastBack(user),27,16);setFit($('sub'),user+' scored '+score+'/100 — “'+text+'”',20,14);}}
+const q=new URLSearchParams(location.search);if(q.has('demo')){setTimeout(()=>roast('Ginx','pain bald lol'),500);setTimeout(()=>roast('LongWindedViewer','Your cooking tastes like cardboard dipped in dishwater and your dance moves look like a shopping trolley with one broken wheel rolling down a hill into a bin full of wet socks and old bananas'),1600);}
 function connect(){const ws=new WebSocket('wss://irc-ws.chat.twitch.tv:443');ws.onopen=()=>{ws.send('CAP REQ :twitch.tv/tags');ws.send('NICK justinfan'+Math.floor(Math.random()*99999));ws.send('JOIN #painapple_tv');};ws.onmessage=e=>{e.data.split('\r\n').forEach(line=>{if(line.startsWith('PING')){ws.send('PONG :tmi.twitch.tv');return;}const m=line.match(/^@([^ ]+) :([^!]+)![^ ]+ PRIVMSG #[^ ]+ :(.*)$/);if(!m)return;const dn=(m[1].match(/display-name=([^;]*)/)||[])[1]||m[2];const user=decodeURIComponent(dn),raw=m[3].trim(),t=raw.toLowerCase();if(t.startsWith('!roast '))roast(user,raw.slice(7).trim());else if(TARGETS.some(x=>t.includes(x))&&Object.values(THEMES).flat().some(w=>t.includes(w))&&raw.split(/\s+/).length>=6)roast(user,raw);});};ws.onclose=()=>setTimeout(connect,3000);}connect();setTimeout(()=>location.reload(),30*60*1000);})();</script></body></html>

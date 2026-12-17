@@ -7,27 +7,35 @@ body{width:480px;height:660px;overflow:hidden;background:transparent;color:#fff}
 #track{position:relative;height:52px;border-radius:12px;background:#1a0530;border:2px solid #8b2fc9;overflow:hidden}
 #fill{height:100%;width:0%;background:linear-gradient(90deg,#8b2fc9,#ff2e88,#ff7b00,#ffd75e);transition:width .9s cubic-bezier(.2,1.4,.4,1);box-shadow:0 0 18px #ff7b00}
 #pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;text-shadow:0 2px 4px #000}
-#verdict{margin-top:14px;font-size:22px;font-weight:900;line-height:1.2;min-height:38px;text-align:center}
-#topLabel{margin-top:10px;font-size:16px;font-weight:900;letter-spacing:2px;color:#ff9ecb}#roast{font-size:25px;font-weight:900;color:#fff;line-height:1.28;min-height:118px;max-height:118px;background:rgba(0,0,0,.42);border-left:8px solid #ffd75e;border-radius:14px;padding:14px 16px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 2px 3px #000}#prize{margin-top:14px;font-size:27px;font-weight:900;line-height:1.35;color:#2a004d;background:linear-gradient(90deg,#ffd75e,#ffb347);border-radius:14px;padding:16px;text-align:center}#prize b{font-size:34px;color:#c00}
+#verdict{margin-top:12px;font-size:22px;font-weight:900;line-height:1.2;height:64px;text-align:center}
+#topLabel{margin-top:10px;font-size:16px;font-weight:900;letter-spacing:2px;color:#ff9ecb}#roast{font-size:25px;font-weight:900;color:#fff;line-height:1.28;height:186px;background:rgba(0,0,0,.42);border-left:8px solid #ffd75e;border-radius:14px;padding:14px 16px;text-shadow:0 2px 3px #000}#prize{margin-top:12px;font-size:25px;font-weight:900;line-height:1.35;color:#2a004d;background:linear-gradient(90deg,#ffd75e,#ffb347);border-radius:14px;padding:16px;text-align:center}#prize b{font-size:34px;color:#c00}
 #meta{margin-top:14px;font-size:21px;line-height:1.35;text-align:center;background:rgba(255,215,94,.16);border:2px solid #ffd75e;border-radius:14px;padding:12px;font-weight:700;color:#cdb4f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #spot{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:radial-gradient(circle at 50% 35%,rgba(255,215,94,.95),rgba(255,46,136,.92) 45%,rgba(60,0,90,.97) 78%);z-index:6}
-#spot .crown{font-size:52px}#spot .who{font-size:40px;font-weight:900;color:#fff;text-shadow:0 3px 0 #c00,0 0 22px #ffd75e;word-break:break-word}
-#spot .what{font-size:17px;font-weight:900;color:#2a004d;margin-top:6px;line-height:1.25}
+#spot .crown{font-size:52px}#spot .who{font-size:40px;max-height:100px;width:100%;font-weight:900;color:#fff;text-shadow:0 3px 0 #c00,0 0 22px #ffd75e;word-break:break-word}
+#spot .what{font-size:21px;font-weight:900;color:#2a004d;margin-top:6px;line-height:1.25;height:290px;width:100%}
 #spot .tag{font-size:15px;font-weight:900;letter-spacing:2px;color:#fff;margin-top:10px}
 .shake{animation:shake .6s}@keyframes shake{0%,100%{transform:translate(0)}20%{transform:translate(-8px,3px) rotate(-1deg)}40%{transform:translate(8px,-3px) rotate(1deg)}60%{transform:translate(-6px,-2px)}80%{transform:translate(6px,2px)}}
 .spark{position:absolute;width:10px;height:10px;border-radius:50%;background:#ffd75e;box-shadow:0 0 12px #ff7b00;z-index:7;pointer-events:none}
+.fit{overflow:hidden;overflow-wrap:anywhere;word-break:break-word}
+.fitInner{display:block}
+.scrolling .fitInner{animation:fitScroll var(--dur,12s) ease-in-out infinite alternate}
+@keyframes fitScroll{0%,18%{transform:translateY(0)}82%,100%{transform:translateY(var(--shift,0px))}}
 </style></head><body>
 <div id="box">
  <div id="title">🔥 ROAST-O-METER</div>
  <div id="sub">⚖️ Judge Wall-E judges your roast</div>
  <div id="track"><div id="fill"></div><div id="pct">0 / 100</div></div>
- <div id="verdict">😴 Waiting for a roast…</div>
- <div id="topLabel">👑 TOP ROAST</div><div id="roast">Type !roast + your best shot at Pain!</div><div id="prize">Type <b>!roast</b> + your roast in chat<br>🏆 Roast leaders get a shoutout + leaderboard spot</div>
- <div id="spot"><div class="crown">👑💥👑</div><div class="who" id="spotWho"></div><div class="what" id="spotWhat"></div><div class="tag">100/100 — ROAST ROYALTY! 👑<br>SHOUTOUT + PINNED ON THE ROAST LEADERBOARD!</div></div>
+ <div id="verdict" class="fit">😴 Waiting for a roast…</div>
+ <div id="topLabel">👑 TOP ROAST</div><div id="roast" class="fit">Type !roast + your best shot at Pain!</div><div id="prize">Type <b>!roast</b> + your roast in chat<br>🏆 Roast leaders get a shoutout + leaderboard spot</div>
+ <div id="spot"><div class="crown">👑💥👑</div><div class="who fit" id="spotWho"></div><div class="what fit" id="spotWhat"></div><div class="tag">100/100 — ROAST ROYALTY! 👑<br>SHOUTOUT + PINNED ON THE ROAST LEADERBOARD!</div></div>
 </div>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
+function fit(el,max,min){if(!el)return;el.classList.remove('scrolling');const inner=el.querySelector('.fitInner');if(!inner)return;const cs=getComputedStyle(el);const avail=el.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);let s=max;el.style.fontSize=s+'px';while(s>min&&inner.scrollHeight>avail){s--;el.style.fontSize=s+'px';}const over=inner.scrollHeight-avail;if(over>2){el.style.setProperty('--shift',(-over)+'px');el.style.setProperty('--dur',Math.max(9,over/16+7)+'s');el.classList.add('scrolling');}}
+function setFit(el,text,max,min){el.textContent='';const i=document.createElement('span');i.className='fitInner';i.textContent=text;el.appendChild(i);fit(el,max,min);}
+function fitLine(el,max,min){let s=max;el.style.fontSize=s+'px';while(s>min&&el.scrollWidth>el.clientWidth){s--;el.style.fontSize=s+'px';}}
+
 let best={user:'—',score:0,text:''},royalty='—',spotUntil=0;
 const seen=new Set(),cool={};
 const TARGETS=['painapple','pain','bachii','bacchi','gielie','west','burger','ginx','slipperman','chat'];
@@ -69,7 +77,7 @@ function sparks(){for(let i=0;i<34;i++){const el=document.createElement('div');e
  const a=Math.random()*Math.PI*2,d=100+Math.random()*190;
  el.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+(Math.cos(a)*d)+'px,'+(Math.sin(a)*d*.65)+'px) scale(0)',opacity:0}],{duration:800+Math.random()*500,easing:'cubic-bezier(.1,.8,.3,1)'}).onfinish=()=>el.remove();}}
 function spotlight(user,text){royalty=user;spotUntil=Date.now()+30000;
- $('spotWho').textContent=user;$('spotWhat').textContent='“'+text+'”';
+ setFit($('spotWho'),user,40,20);setFit($('spotWhat'),'“'+text+'”',21,14);
  $('spot').style.display='flex';$('box').classList.remove('shake');void $('box').offsetWidth;$('box').classList.add('shake');
  sparks();setTimeout(sparks,250);setTimeout(sparks,550);
  setTimeout(()=>{if(Date.now()>=spotUntil)$('spot').style.display='none';},30000);}
@@ -77,12 +85,13 @@ function roast(user,text){
  const now=Date.now();if(cool[user]&&now-cool[user]<15000)return;cool[user]=now;
  const{score,why}=judge(text);
  $('fill').style.width=score+'%';$('pct').textContent=score+' / 100';
- $('verdict').textContent=score<40?'⚖️ '+judgeRoastBack(user):'⚖️ Judge Wall-E verdict: '+verdict(score);
+ setFit($('verdict'),score<40?'⚖️ '+judgeRoastBack(user):'⚖️ Judge Wall-E verdict: '+verdict(score),22,15);
  if(score>best.score)best={user,score,text};
- $('roast').textContent=best.score?best.user+' ('+best.score+'): “'+best.text+'”':'Type !roast + your best shot at Pain!';
+ setFit($('roast'),best.score?best.user+' ('+best.score+'): “'+best.text+'”':'Type !roast + your best shot at Pain!',25,15);
  if(score>=100)spotlight(user,text);
  else if(score>=70){$('box').classList.remove('shake');void $('box').offsetWidth;$('box').classList.add('shake');sparks();}
 }
+setFit($('verdict'),'😴 Waiting for a roast…',22,15);setFit($('roast'),'Type !roast + your best shot at Pain!',25,15);
 window.__roast=roast; // demo/testing hook
 const q=new URLSearchParams(location.search);
 if(q.has('demo')){
