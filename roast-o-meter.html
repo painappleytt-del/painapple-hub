@@ -8,7 +8,7 @@ body{width:480px;height:320px;overflow:hidden;background:transparent;color:#fff}
 #fill{height:100%;width:0%;background:linear-gradient(90deg,#8b2fc9,#ff2e88,#ff7b00,#ffd75e);transition:width .9s cubic-bezier(.2,1.4,.4,1);box-shadow:0 0 18px #ff7b00}
 #pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:900;text-shadow:0 2px 4px #000}
 #verdict{margin-top:6px;font-size:18px;font-weight:900;line-height:1.1;min-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#topLabel{margin-top:7px;font-size:13px;font-weight:900;letter-spacing:2px;color:#ff9ecb}#roast{font-size:20px;font-weight:900;color:#fff;line-height:1.22;min-height:74px;max-height:74px;background:rgba(0,0,0,.38);border-left:6px solid #ffd75e;border-radius:10px;padding:8px 10px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 2px 3px #000}#prize{margin-top:7px;font-size:14.5px;font-weight:900;line-height:1.25;color:#2a004d;background:linear-gradient(90deg,#ffd75e,#ffb347);border-radius:10px;padding:7px 10px}
+#topLabel{margin-top:7px;font-size:13px;font-weight:900;letter-spacing:2px;color:#ff9ecb}#roast{font-size:20px;font-weight:900;color:#fff;line-height:1.22;min-height:62px;max-height:62px;background:rgba(0,0,0,.38);border-left:6px solid #ffd75e;border-radius:10px;padding:8px 10px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 2px 3px #000}#prize{margin-top:6px;font-size:13.5px;font-weight:900;line-height:1.25;color:#2a004d;background:linear-gradient(90deg,#ffd75e,#ffb347);border-radius:10px;padding:7px 10px}
 #meta{margin-top:6px;font-size:15px;font-weight:700;color:#cdb4f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #spot{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:radial-gradient(circle at 50% 35%,rgba(255,215,94,.95),rgba(255,46,136,.92) 45%,rgba(60,0,90,.97) 78%);z-index:6}
 #spot .crown{font-size:52px}#spot .who{font-size:40px;font-weight:900;color:#fff;text-shadow:0 3px 0 #c00,0 0 22px #ffd75e;word-break:break-word}
@@ -19,7 +19,7 @@ body{width:480px;height:320px;overflow:hidden;background:transparent;color:#fff}
 </style></head><body>
 <div id="box">
  <div id="title">🔥 ROAST-O-METER</div>
- <div id="sub">Wall-E judges every roast. Hit <b>100</b> = ROAST ROYALTY 👑</div>
+ <div id="sub">⚖️ Judge Wall-E judges every roast. Hit <b>100</b> = ROAST ROYALTY 👑</div>
  <div id="track"><div id="fill"></div><div id="pct">0 / 100</div></div>
  <div id="verdict">😴 Waiting for a roast… Pain is safe. For now.</div>
  <div id="topLabel">👑 TOP ROAST</div><div id="roast">Type !roast + your best shot at Pain!</div><div id="prize">💯 ONE roast scoring 100 wins: 👑 ROAST ROYALTY crown + your name on the desk + shoutout + your roast pinned + you pick the next game OR a sound alert!</div>
@@ -61,7 +61,7 @@ function judge(text){
  if(target&&themes>=3&&struct>=3&&words.length>=16)s=Math.max(s,100);
  return{score:Math.max(0,Math.min(100,Math.round(s))),why:hits.join(' • ')||'no target, no punch'};
 }
-function verdict(v){return v>=100?'☠️ 100/100! PAIN HAS BEEN DESTROYED!':v>=85?'🔥🔥 SAVAGE! Wall-E felt that one!':v>=70?'🔥 DAMNNNNN! That landed HARD!':v>=55?'😂 Ouch! Proper roast!':v>=40?'👀 Decent. Pain felt a breeze.':v>=25?'😏 Weak sauce. Try harder.':'😴 Pathetic. Pain survived easily.';}
+function verdict(v){return v>=100?'☠️ 100/100! PAIN HAS BEEN DESTROYED!':v>=85?'🔥🔥 SAVAGE! Judge Wall-E felt that one!':v>=70?'🔥 DAMNNNNN! That landed HARD!':v>=55?'😂 Ouch! Proper roast!':v>=40?'👀 Decent. Pain felt a breeze.':v>=25?'😏 Weak sauce. Try harder.':'😴 Pathetic. Pain survived easily.';}
 function sparks(){for(let i=0;i<34;i++){const el=document.createElement('div');el.className='spark';el.style.left='230px';el.style.top='150px';$('box').appendChild(el);
  const a=Math.random()*Math.PI*2,d=100+Math.random()*190;
  el.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+(Math.cos(a)*d)+'px,'+(Math.sin(a)*d*.65)+'px) scale(0)',opacity:0}],{duration:800+Math.random()*500,easing:'cubic-bezier(.1,.8,.3,1)'}).onfinish=()=>el.remove();}}
@@ -74,7 +74,7 @@ function roast(user,text){
  const now=Date.now();if(cool[user]&&now-cool[user]<15000)return;cool[user]=now;
  const{score,why}=judge(text);
  $('fill').style.width=score+'%';$('pct').textContent=score+' / 100';
- $('verdict').textContent='🤖 Wall-E verdict: '+verdict(score);
+ $('verdict').textContent='⚖️ Judge Wall-E verdict: '+verdict(score);
  if(score>best.score)best={user,score,text};
  $('roast').textContent=best.score?best.user+' ('+best.score+'): “'+best.text+'”':'Type !roast + your best shot at Pain!';
  $('meta').textContent='👑 Best roast: '+best.user+' ('+best.score+')  •  🏆 Royalty: '+royalty;
