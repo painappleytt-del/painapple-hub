@@ -6,7 +6,7 @@ body{width:1920px;height:57px;overflow:hidden;color:#fff;background:transparent}
 #viewport{position:relative;flex:1;overflow:hidden}
 .msg{position:absolute;top:13px;left:0;white-space:nowrap;font-size:28px;font-weight:700;will-change:transform}
 .user{font-weight:900;color:#ffd75e}
-</style></head><body><div id="bar"><div id="label">🔥 ROASTS</div><div id="viewport"></div></div>
+</style></head><body><div id="bar"><div id="label">🔥 ROASTS &nbsp;|&nbsp; Type <span style="color:#ffd75e">!roast</span> + your roast in chat</div><div id="viewport"></div></div>
 <script>
 (function(){
 const vp=document.getElementById('viewport'),SPEED=150,GAP=80;
@@ -20,7 +20,7 @@ function add(u,t){
  if(items.length){const tail=items[items.length-1];x=Math.max(x,tail.x+tail.w+GAP);}
  items.push({el:d,x,w});
 }
-function idle(){if(!items.length)add('Judge Wall-E','Type !roast + your roast in chat — leaders get a shoutout + leaderboard spot!');}
+function idle(){if(!items.length)add('Judge Wall-E','Roast leaders get a shoutout + leaderboard spot!');}
 idle();idleTimer=setInterval(idle,20000);
 function tick(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  for(const it of items){it.x-=SPEED*dt;it.el.style.transform='translateX('+it.x+'px)';}
