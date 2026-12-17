@@ -1,44 +1,46 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><style>
 *{margin:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
-body{width:760px;height:420px;overflow:hidden;color:#fff;background:transparent}
-#panel{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:10px}
-#panel:not(:has(.msg)) #label{display:none}
-#label{align-self:flex-start;background:#c00;font-weight:900;font-size:22px;letter-spacing:3px;padding:5px 18px;border-radius:8px 8px 0 0;border:2px solid #d4af37;border-bottom:none}
-.msg{background:linear-gradient(90deg,rgba(42,0,80,.94),rgba(75,0,130,.90));border-left:5px solid #d4af37;border-radius:8px;padding:9px 14px;font-size:26px;line-height:1.25;word-wrap:break-word;box-shadow:0 3px 10px rgba(0,0,0,.45);animation:in .35s ease-out;transition:opacity 1s}
-@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.msg.fading{opacity:0}
+body{width:1920px;height:57px;overflow:hidden;color:#fff;background:transparent}
+#chatbar{position:absolute;left:0;right:0;bottom:0;height:57px;background:linear-gradient(90deg,rgba(42,0,80,.94),rgba(75,0,130,.94),rgba(42,0,80,.94));border-top:3px solid #d4af37;display:flex;overflow:hidden}
+#chatlabel{background:#c00;font-weight:900;font-size:26px;letter-spacing:2px;padding:13px 24px;white-space:nowrap;z-index:2}
+#viewport{position:relative;flex:1;overflow:hidden}
+.msg{position:absolute;top:13px;left:0;white-space:nowrap;font-size:28px;will-change:transform}
 .user{font-weight:900;color:#ffd75e}
-.badge{background:#c00;border-radius:5px;padding:1px 8px;font-size:15px;font-weight:900;margin-right:8px;vertical-align:2px}
+.badge{background:#c00;border-radius:5px;padding:1px 8px;font-size:16px;font-weight:900;margin-right:8px;vertical-align:2px}
 .sub{background:#8b2fc9}.mod{background:#0a0}
-</style></head><body><div id="panel"><div id="label">CHAT</div><div id="msgs"></div></div>
+</style></head><body><div id="chatbar"><div id="chatlabel">CHAT</div><div id="viewport"></div></div>
 <script>
 (function(){
-const box=document.getElementById('msgs');
-const MAX=6, MIN_MS=20000, LIFE_MS=90000;
-let queue=[];
+const vp=document.getElementById('viewport');
+const SPEED=150, GAP=70; // px per second, px between messages in the ticker
+let items=[], last=performance.now();
 function badges(tags){let b='';if(tags.includes('broadcaster'))b+='<span class="badge">HOST</span>';if(tags.includes('moderator'))b+='<span class="badge mod">MOD</span>';if(tags.includes('subscriber'))b+='<span class="badge sub">SUB</span>';return b;}
-function show(m){
-  const d=document.createElement('div');d.className='msg';d.dataset.t=Date.now();
-  d.innerHTML=badges(m.tags)+'<span class="user"></span> <span class="text"></span>';
-  d.querySelector('.user').textContent=m.u+':';
-  d.querySelector('.text').textContent=m.t;
-  box.appendChild(d);
-  setTimeout(()=>{d.classList.add('fading');setTimeout(()=>{d.remove();pump();},1000);},LIFE_MS);
+function add(u,t,tags){
+  const d=document.createElement('span');d.className='msg';
+  d.innerHTML=badges(tags||'')+'<span class="user"></span> <span class="text"></span><span style="color:#d4af37"> &nbsp;+++&nbsp; </span>';
+  d.querySelector('.user').textContent=u+':';
+  d.querySelector('.text').textContent=t;
+  vp.appendChild(d);
+  const w=d.offsetWidth;
+  // Queue behind the previous message: start off-screen right, or behind
+  // the tail of the ticker if messages are already flowing. Existing
+  // messages keep moving untouched, so the previous one never vanishes.
+  let x=vp.clientWidth+20;
+  if(items.length){const tail=items[items.length-1];x=Math.max(x,tail.x+tail.w+GAP);}
+  items.push({el:d,x:x,w:w});
 }
-function pump(){
-  while(queue.length && box.children.length<MAX) show(queue.shift());
-  if(queue.length && box.children.length>=MAX){
-    const oldest=box.children[0], age=Date.now()-+oldest.dataset.t;
-    if(age>=MIN_MS){oldest.classList.add('fading');setTimeout(()=>{oldest.remove();pump();},600);}
-    else setTimeout(pump,MIN_MS-age+50);
-  }
+function tick(now){
+  const dt=Math.min(0.1,(now-last)/1000);last=now;
+  for(const it of items){it.x-=SPEED*dt;it.el.style.transform='translateX('+it.x+'px)';}
+  while(items.length && items[0].x+items[0].w<0){items[0].el.remove();items.shift();}
+  requestAnimationFrame(tick);
 }
-function add(u,t,tags){queue.push({u:u,t:t,tags:tags||''});pump();}
+requestAnimationFrame(tick);
 if(new URLSearchParams(location.search).has('demo')){
   add('GielieGif_','hallo Pain!','moderator');
-  setTimeout(()=>add('Bachii','that zombie scared me too 😱','subscriber'),700);
-  setTimeout(()=>add('westlimited','clip it!!',''),1400);
-  setTimeout(()=>add('painapple_tv','welcome everyone, 2 followers from Affiliate!','broadcaster'),2100);
+  setTimeout(()=>add('Bachii','that zombie scared me too','subscriber'),800);
+  setTimeout(()=>add('westlimited','clip it!!',''),1600);
+  setTimeout(()=>add('painapple_tv','welcome everyone, 2 followers from Affiliate!','broadcaster'),2400);
 }
 function connect(){const ws=new WebSocket('wss://irc-ws.chat.twitch.tv:443');
 ws.onopen=()=>{ws.send('CAP REQ :twitch.tv/tags');ws.send('NICK justinfan'+Math.floor(Math.random()*99999));ws.send('JOIN #painapple_tv');};

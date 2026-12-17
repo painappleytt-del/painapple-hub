@@ -1,9 +1,50 @@
-<!DOCTYPE html><html><head><meta charset=utf-8><style>
-*{margin:0;box-sizing:border-box;font-family:Arial}body{width:800px;height:96px;overflow:hidden;color:#fff;background:transparent}
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{width:800px;height:96px;overflow:hidden;color:#fff;background:transparent}
 #nowplaying{position:absolute;left:0;bottom:0;display:flex;align-items:center;gap:14px;background:rgba(15,0,35,.82);border:2px solid rgba(212,175,55,.9);border-radius:14px;padding:14px 22px;max-width:800px}
-.note{font-size:36px;color:#ffd75e}small{color:#ffd75e;font-weight:900;letter-spacing:3px;font-size:14px}
+.note{font-size:36px;color:#ffd75e}
+small{color:#ffd75e;font-weight:900;letter-spacing:3px;font-size:14px}
 #song{font-size:24px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:660px}
-</style></head><body><div id=nowplaying><div class=note>&#9835;</div><div><small>NOW PLAYING</small><div id=song>Waiting for Spotify...</div></div></div>
-<script>async function songUpd(){try{for(const f of ['painapple-song.txt','song.txt','Songify.txt','nowplaying.txt']){try{const r=await fetch(f+'?'+Date.now());if(r.ok){const t=(await r.text()).trim();if(t&&!t.includes('<')){document.getElementById('song').textContent=t;break;}}}catch(e){}}}catch(e){}}
-songUpd();setInterval(songUpd,3000);
+</style></head><body><div id="nowplaying"><div class="note">&#9835;</div><div><small>NOW PLAYING</small><div id="song">Waiting for Spotify...</div></div></div>
+<script>
+(function(){
+const el=document.getElementById('song');
+let current='';
+function set(t){t=(t||'').trim();if(t&&t!==current){current=t;el.textContent=t;}}
+function fromJson(j){
+  if(!j)return '';
+  if(typeof j==='string')return j;
+  const c=j.currentTrack||j.CurrentTrack||j.track||j.Track||j.song||j.Song||j.nowPlaying||j;
+  const artist=c.artist||c.Artist||c.artists||c.Artists||'';
+  const title=c.title||c.Title||c.name||c.Name||c.songTitle||'';
+  const a=Array.isArray(artist)?artist.join(', '):artist;
+  if(a&&title)return a+' - '+title;
+  return title||c.text||c.Text||j.text||j.output||'';
+}
+// 1) Songify local web server (default port 22345, older builds 65530):
+//    WebSocket data stream first, HTTP JSON polling as fallback.
+const PORTS=[22345,65530];
+function wsConnect(port){
+  try{
+    const ws=new WebSocket('ws://127.0.0.1:'+port+'/ws/data');
+    ws.onmessage=e=>{try{set(fromJson(JSON.parse(e.data)));}catch(err){}};
+    ws.onclose=()=>setTimeout(()=>wsConnect(port),5000);
+    ws.onerror=()=>{try{ws.close();}catch(err){}};
+  }catch(err){setTimeout(()=>wsConnect(port),5000);}
+}
+PORTS.forEach(wsConnect);
+async function poll(){
+  for(const port of PORTS){
+    try{const r=await fetch('http://127.0.0.1:'+port+'/?'+Date.now());
+      if(r.ok){const t=fromJson(await r.json());if(t){set(t);return;}}}catch(e){}
+  }
+  // 2) Songify.txt next to this file (works when served/run locally)
+  for(const f of ['Songify.txt','painapple-song.txt','song.txt','nowplaying.txt']){
+    try{const r=await fetch(f+'?'+Date.now());
+      if(r.ok){const t=(await r.text()).trim();
+        if(t&&!t.includes('<')){set(t);return;}}}catch(e){}
+  }
+}
+poll();setInterval(poll,3000);
+})();
 </script></body></html>
