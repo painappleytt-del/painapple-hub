@@ -11,7 +11,7 @@
 .row b{color:#ffd75e}
 .headlines{position:absolute;left:0;right:0;bottom:57px;height:56px;z-index:6;background:rgba(10,0,25,.88);border-top:2px solid #d4af37;border-bottom:2px solid #d4af37;display:flex;align-items:center;overflow:hidden}
 .headlines .tag{background:#c00;font-weight:900;font-size:27px;letter-spacing:2px;padding:15px 24px;white-space:nowrap;z-index:2}
-.headlines .scroll{white-space:nowrap;font-size:29px;font-weight:700;animation:scroll 30s linear infinite;padding-left:40px}
+.headlines .scroll{white-space:nowrap;font-size:29px;font-weight:700;padding-left:40px;transition:opacity .45s,transform .45s}.headlines .scroll.out{opacity:0;transform:translateY(14px)}
 .headlines b{color:#ffd75e}
 .ticker{position:absolute;left:0;right:0;bottom:0;height:60px;z-index:6;background:linear-gradient(90deg,#2a0050,#4b0082,#2a0050);border-top:3px solid #d4af37;overflow:hidden;display:flex;align-items:center}
 .ticker span{white-space:nowrap;font-size:31px;font-weight:700;animation:scroll 26s linear infinite;padding-left:100%}
@@ -39,7 +39,7 @@
 <div class=row><span>Affiliate</span><b>2 / 4</b></div>
 <div class=row><span>Clips</span><b>2x daily</b></div>
 <div class=row><span>Next stream</span><b>Mon/Wed/Fri 19:00</b></div></div>
-<div class=headlines><div class=tag>BREAKING NEWS</div><div class=scroll><b>LIVE</b> FROM THE PAINAPPLE STUDIO &nbsp;&#8226;&nbsp; LOCAL PINEAPPLE DECLARES WAR ON JUMP SCARES &nbsp;&#8226;&nbsp; RHINO SPOTTED CHARGING THROUGH THE ARENA &nbsp;&#8226;&nbsp; CLIPS DROPPING DAILY 19:00 + 02:00 &nbsp;&#8226;&nbsp; DISCORD IN UPROAR OVER LAST NIGHT'S GAME &nbsp;&#8226;&nbsp; SUBSCRIBERS RISING, EXPERTS BAFFLED &nbsp;&#8226;&nbsp; STREAMS MON / WED / FRI 19:00-22:00 &nbsp;&#8226;&nbsp;</div></div>
+<div class=headlines><div class=tag>BREAKING NEWS</div><div class=scroll id=headline><b>LIVE</b> FROM THE PAINAPPLE STUDIO</div></div>
 <div id=nowplaying><div class=note>&#9835;</div><div><small>NOW PLAYING</small><div id=song>Waiting for Spotify...</div></div></div>
 <div id=chatbar><div id=chatlabel>CHAT</div><div id=chattrack></div></div>
 <script>
@@ -61,5 +61,12 @@ function connect(){const ws=new WebSocket('wss://irc-ws.chat.twitch.tv:443');ws.
 connect();})();
 async function songUpd(){try{for(const f of ['painapple-song.txt','song.txt','Songify.txt','nowplaying.txt']){try{const r=await fetch(f+'?'+Date.now());if(r.ok){const t=(await r.text()).trim();if(t&&!t.includes('<')){document.getElementById('song').textContent=t;break;}}}catch(e){}}}catch(e){}}
 songUpd();setInterval(songUpd,3000);
+</script>
+<script>
+(function(){const L=["<b>LIVE</b> FROM THE PAINAPPLE STUDIO", "STREAMS MON / WED / FRI 19:00-22:00 SAST", "LOCAL PINEAPPLE DECLARES WAR ON JUMP SCARES", "PAIN SCREAMED SO LOUD THE ZOMBIES APOLOGIZED", "EXPERTS CONFIRM: PAIN IS NOT SCARED, HE IS JUST ACTING... BADLY", "RHINO SPOTTED CHARGING THROUGH THE ARENA, PAIN STILL HOLDING ON", "CLIPS DROPPING DAILY 19:00 + 02:00 SAST", "BREAKING: PAIN MISSED EVERY SHOT, BLAMES THE MOUSE", "THE MONSTER DID NOT CHASE PAIN, PAIN RAN INTO IT", "2 FOLLOWERS FROM TWITCH AFFILIATE - FOLLOW PAINAPPLE_TV", "PAIN'S AIM IMPROVING, WALLS EVERYWHERE STILL NERVOUS", "ROAD TO 1,000 YOUTUBE SUBSCRIBERS - SUBSCRIBE TO THEPAINAPPLE", "PAIN TRIED TO BE QUIET, THE GAME HEARD HIM ANYWAY", "DARK NEWS: THE JUMP SCARE WON, PAIN DEMANDS A REMATCH", "JUST SHOOT IT DISCORD IN UPROAR OVER LAST NIGHT'S GAME", "PAIN SAYS 'ONE MORE GAME' FOR THE 47TH TIME", "SCIENTISTS BAFFLED: PINEAPPLE SURVIVES ANOTHER HORROR GAME", "PAIN'S HEART RATE NOW AVAILABLE AS A DRUM SOLO", "THE CORPSE GRINNED, PAIN LEFT THE ROOM", "PAIN AND PROTECT - PUNISH AND PROTECT", "FOLLOW ON TWITCH: PAINAPPLE_TV", "TIKTOK + INSTAGRAM: PAINAPPLE_TV", "PAIN LOOKED BEHIND HIM, IT WAS ALREADY TOO LATE", "GRAVEYARD SHIFT: PAIN CLOCKS IN, MONSTERS CLOCK OUT", "PAIN'S SCREAM NOW HAS ITS OWN FAN CLUB", "BREAKING: CHAT SAYS SKILL ISSUE, PAIN INVESTIGATES", "THE ZOMBIE SHOT PAIN, PAIN STILL TALKS ABOUT IT", "NEW VIDEOS ON YOUTUBE: THEPAINAPPLE", "PAIN SURVIVED, THE CHAIR DID NOT", "LOCAL HERO RUNS FROM PIXELS, WINS ANYWAY", "MONSTERS FILE COMPLAINT: PAIN TOO LOUD", "PAIN'S PLAN: RUN FIRST, ASK QUESTIONS NEVER", "HORROR GAME REVIEWED, PAIN STILL SHAKING", "TOP 10 HORROR GAMES EVERY MONTH - STAY TUNED", "PAIN TRIED STEALTH, HIS SCREAM HAD OTHER PLANS", "THE RHINO DOES THE WORK, PAIN TAKES THE CREDIT", "CHAT, BEHAVE - PAIN IS READING THIS TICKER", "PAINAPPLE NEWS: ALL THE NEWS, NONE OF THE CALM"];let i=0;const el=document.getElementById('headline');
+function shuffle(a){for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]];}return a;}
+shuffle(L);
+setInterval(()=>{el.classList.add('out');setTimeout(()=>{i=(i+1)%L.length;if(i===0)shuffle(L);el.innerHTML=L[i];el.classList.remove('out');},460);},7000);
+})();
 </script>
 </body></html>
