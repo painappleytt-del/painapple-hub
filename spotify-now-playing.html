@@ -14,8 +14,8 @@ function set(t){t=(t||'').trim();if(t&&t!==current){current=t;el.textContent=t;}
 function fromJson(j){
   if(!j)return '';
   if(typeof j==='string')return j;
-  const c=j.currentTrack||j.CurrentTrack||j.track||j.Track||j.song||j.Song||j.nowPlaying||j;
-  const artist=c.artist||c.Artist||c.artists||c.Artists||'';
+  const c=(j.Track&&j.Track.Data)||(j.track&&j.track.data)||j.currentTrack||j.CurrentTrack||j.track||j.Track||j.song||j.Song||j.nowPlaying||j;
+  let artist=c.artist||c.Artist||c.artists||c.Artists||''; if(Array.isArray(artist))artist=artist.map(x=>x.Name||x.name||x);
   const title=c.title||c.Title||c.name||c.Name||c.songTitle||'';
   const a=Array.isArray(artist)?artist.join(', '):artist;
   if(a&&title)return a+' - '+title;
@@ -23,7 +23,7 @@ function fromJson(j){
 }
 // 1) Songify local web server (default port 22345, older builds 65530):
 //    WebSocket data stream first, HTTP JSON polling as fallback.
-const PORTS=[22345,65530];
+const PORTS=[65530,22345];
 function wsConnect(port){
   try{
     const ws=new WebSocket('ws://127.0.0.1:'+port+'/ws/data');
