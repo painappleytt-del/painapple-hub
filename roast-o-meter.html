@@ -6,7 +6,12 @@ body{width:480px;height:660px;overflow:hidden;background:transparent;color:#fff}
 #sub{font-size:17px;font-weight:800;color:#e9d5ff;margin:4px 0 14px;text-align:center}
 #track{position:relative;height:52px;border-radius:12px;background:#1a0530;border:2px solid #8b2fc9;overflow:hidden}
 #fill{height:100%;width:0%;background:linear-gradient(90deg,#8b2fc9,#ff2e88,#ff7b00,#ffd75e);transition:width .9s cubic-bezier(.2,1.4,.4,1);box-shadow:0 0 18px #ff7b00}
-#pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;text-shadow:0 2px 4px #000}
+#pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;text-shadow:0 2px 4px #000;z-index:3}
+#crack{position:absolute;inset:0;z-index:2;opacity:0;pointer-events:none;background:linear-gradient(115deg,transparent 46%,#fff 47%,transparent 48%),linear-gradient(65deg,transparent 58%,#fff 59%,transparent 60%),linear-gradient(160deg,transparent 30%,#ffe9a8 31%,transparent 32%),linear-gradient(25deg,transparent 70%,#fff 71%,transparent 72%);filter:drop-shadow(0 0 6px #fff)}
+#track.broken{border-color:#fff;box-shadow:0 0 34px #fff,0 0 60px #ff7b00;animation:shake .5s 3}
+#track.broken #fill{background:linear-gradient(90deg,#ff2e88,#ff7b00,#ffd75e,#ffffff);box-shadow:0 0 30px #fff}
+#track.broken #crack{opacity:1}
+#track.broken #pct{color:#fff;font-size:30px;text-shadow:0 0 12px #ff2e88,0 2px 4px #000}
 #verdict{margin-top:12px;font-size:22px;font-weight:900;line-height:1.2;height:64px;text-align:center}
 #topLabel{margin-top:10px;font-size:16px;font-weight:900;letter-spacing:2px;color:#ff9ecb}#roast{font-size:25px;font-weight:900;color:#fff;line-height:1.28;height:186px;background:rgba(0,0,0,.42);border-left:8px solid #ffd75e;border-radius:14px;padding:14px 16px;text-shadow:0 2px 3px #000}#prize{margin-top:12px;font-size:25px;font-weight:900;line-height:1.35;color:#2a004d;background:linear-gradient(90deg,#ffd75e,#ffb347);border-radius:14px;padding:16px;text-align:center}#prize b{font-size:34px;color:#c00}
 #meta{margin-top:14px;font-size:21px;line-height:1.35;text-align:center;background:rgba(255,215,94,.16);border:2px solid #ffd75e;border-radius:14px;padding:12px;font-weight:700;color:#cdb4f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -24,10 +29,10 @@ body{width:480px;height:660px;overflow:hidden;background:transparent;color:#fff}
 <div id="box">
  <div id="title">🔥 ROAST-O-METER</div>
  <div id="sub">⚖️ Judge Wall-E judges your roast</div>
- <div id="track"><div id="fill"></div><div id="pct">0 / 100</div></div>
+ <div id="track"><div id="fill"></div><div id="crack"></div><div id="pct">0 / 100</div></div>
  <div id="verdict" class="fit">😴 Waiting for a roast…</div>
  <div id="topLabel">👑 TOP ROAST</div><div id="roast" class="fit">No top roast yet — be the first to destroy Pain!</div><div id="prize">🏆 Roast leaders get a shoutout + leaderboard spot</div>
- <div id="spot"><div class="crown">👑💥👑</div><div class="who fit" id="spotWho"></div><div class="what fit" id="spotWhat"></div><div class="tag">100/100 — ROAST ROYALTY! 👑<br>SHOUTOUT + PINNED ON THE ROAST LEADERBOARD!</div></div>
+ <div id="spot"><div class="crown">👑💥👑</div><div class="who fit" id="spotWho"></div><div class="what fit" id="spotWhat"></div><div class="tag" id="spotTag">100/100 — ROAST ROYALTY! 👑<br>SHOUTOUT + PINNED ON THE ROAST LEADERBOARD!</div></div>
 </div>
 <script>
 (function(){
@@ -67,16 +72,25 @@ function judge(text){
  // Rare perfect: long, targeted, multi-theme, structured, original.
  const savage=['destroyed','embarrassing','useless','pathetic','disaster','funeral','therapy','witness protection','solar','divorce','crime scene','medical'].filter(w=>t.includes(w)).length;
  s=Math.min(s,92); // 100 must be EXTREMELY savage
- if(target&&themes>=5&&struct>=5&&words.length>=28&&savage>=2&&!hits.includes('copy-paste, originality zero'))s=100;
- return{score:Math.max(0,Math.min(100,Math.round(s))),why:hits.join(' • ')||'no target, no punch'};
+ const original=!hits.includes('copy-paste, originality zero');
+ if(target&&themes>=5&&struct>=5&&words.length>=28&&savage>=2&&original)s=100;
+ // BREAKTHROUGH >100: near-impossible. ALL 6 themes, 48+ words, heavy structure,
+ // 4+ savage hits, mostly unique words, original. Caps at 125.
+ const uniq=new Set(words.map(w=>w.toLowerCase().replace(/[^a-z0-9]/g,''))).size;
+ if(s===100&&themes>=6&&struct>=7&&words.length>=48&&savage>=4&&uniq/words.length>=0.55){
+  s=101+Math.min(24,(struct-6)*2+Math.floor((words.length-48)/6)+(savage-3)*3);
+  hits.push('METER BROKEN');
+ }
+ return{score:Math.max(0,Math.min(125,Math.round(s))),why:hits.join(' • ')||'no target, no punch'};
 }
 const ROASTBACK=[u=>u+', that roast was so weak Pain felt safer. Embarrassing.',u=>'Judge Wall-E: '+u+', sit down. That was a compliment with extra steps.',u=>u+', chat just watched you miss harder than Pain. Historic.',u=>'Weak, '+u+'. Even West read that and felt smarter.',u=>u+', that roast needs a respawn and a tutorial.',u=>'Judge Wall-E sentences '+u+' to watch Pain aim for an hour.'];
 function judgeRoastBack(u){return ROASTBACK[Math.floor(Math.random()*ROASTBACK.length)](u);}
-function verdict(v){return v>=100?'☠️ 100/100! PAIN HAS BEEN DESTROYED!':v>=85?'🔥🔥 SAVAGE! Judge Wall-E felt that one!':v>=70?'🔥 DAMNNNNN! That landed HARD!':v>=55?'😂 Ouch! Proper roast!':v>=40?'👀 Decent. Pain felt a breeze.':v>=25?'😏 Weak sauce. Try harder.':'😴 Pathetic. Pain survived easily.';}
+function verdict(v){return v>100?'💥💥 '+v+'/100!! THE METER IS BROKEN!!':v>=100?'☠️ 100/100! PAIN HAS BEEN DESTROYED!':v>=85?'🔥🔥 SAVAGE! Judge Wall-E felt that one!':v>=70?'🔥 DAMNNNNN! That landed HARD!':v>=55?'😂 Ouch! Proper roast!':v>=40?'👀 Decent. Pain felt a breeze.':v>=25?'😏 Weak sauce. Try harder.':'😴 Pathetic. Pain survived easily.';}
 function sparks(){for(let i=0;i<34;i++){const el=document.createElement('div');el.className='spark';el.style.left='230px';el.style.top='150px';$('box').appendChild(el);
  const a=Math.random()*Math.PI*2,d=100+Math.random()*190;
  el.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+(Math.cos(a)*d)+'px,'+(Math.sin(a)*d*.65)+'px) scale(0)',opacity:0}],{duration:800+Math.random()*500,easing:'cubic-bezier(.1,.8,.3,1)'}).onfinish=()=>el.remove();}}
-function spotlight(user,text){royalty=user;spotUntil=Date.now()+30000;
+function spotlight(user,text,score){royalty=user;spotUntil=Date.now()+30000;
+ $('spotTag').innerHTML=score>100?score+'/100 — 💥 METER BROKEN!! 💥<br>ROAST ROYALTY! SHOUTOUT + PINNED ON THE LEADERBOARD!':'100/100 — ROAST ROYALTY! 👑<br>SHOUTOUT + PINNED ON THE ROAST LEADERBOARD!';
  setFit($('spotWho'),user,40,20);setFit($('spotWhat'),'“'+text+'”',21,14);
  $('spot').style.display='flex';$('box').classList.remove('shake');void $('box').offsetWidth;$('box').classList.add('shake');
  sparks();setTimeout(sparks,250);setTimeout(sparks,550);
@@ -84,11 +98,13 @@ function spotlight(user,text){royalty=user;spotUntil=Date.now()+30000;
 function roast(user,text){
  const now=Date.now();if(cool[user]&&now-cool[user]<15000)return;cool[user]=now;
  const{score,why}=judge(text);
- $('fill').style.width=score+'%';$('pct').textContent=score+' / 100';
+ $('fill').style.width=Math.min(100,score)+'%';
+ $('pct').textContent=score>100?score+' / 100 💥 BROKEN!':score+' / 100';
+ $('track').classList.toggle('broken',score>100);
  setFit($('verdict'),score<40?'⚖️ '+judgeRoastBack(user):'⚖️ Judge Wall-E verdict: '+verdict(score),22,15);
  if(score>best.score)best={user,score,text};
  setFit($('roast'),best.score?best.user+' ('+best.score+'): “'+best.text+'”':'No top roast yet — be the first to destroy Pain!',25,15);
- if(score>=100)spotlight(user,text);
+ if(score>=100){spotlight(user,text,score);if(score>100){sparks();setTimeout(sparks,200);setTimeout(sparks,450);setTimeout(sparks,750);}}
  else if(score>=70){$('box').classList.remove('shake');void $('box').offsetWidth;$('box').classList.add('shake');sparks();}
 }
 setFit($('verdict'),'😴 Waiting for a roast…',22,15);setFit($('roast'),'No top roast yet — be the first to destroy Pain!',25,15);
@@ -98,6 +114,7 @@ if(q.has('demo')){
  setTimeout(()=>roast('Ginx','pain bald lol'),600);
  setTimeout(()=>roast('Bachii','Pain aims so bad the walls started dodging because even they are scared'),3200);
  setTimeout(()=>roast('westlimited','Pain is so bald his forehead reflects the studio lights like a solar panel, his aim is so bad the zombies feel safe, and he screams so loud even the monster asks him to keep it down'),6500);
+ if(q.get('demo')==='break')setTimeout(()=>roast('LegendViewer','Pain is so bald his shiny forehead reflects the studio lights like a solar panel, his aim is so embarrassing that the walls dodge his bullets because even they feel pity, he screams so loud at every zombie monster that the horror hides from him, his useless skill means Bachii must revive this disaster again, and his face on camera is a crime scene that viewers watch only because the funeral of his dignity is more entertaining than the game'),9500);
 }
 function connect(){const ws=new WebSocket('wss://irc-ws.chat.twitch.tv:443');
 ws.onopen=()=>{ws.send('CAP REQ :twitch.tv/tags');ws.send('NICK justinfan'+Math.floor(Math.random()*99999));ws.send('JOIN #painapple_tv');};

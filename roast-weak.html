@@ -35,8 +35,16 @@ function judge(text){
  // Rare perfect: long, targeted, multi-theme, structured, original.
  const savage=['destroyed','embarrassing','useless','pathetic','disaster','funeral','therapy','witness protection','solar','divorce','crime scene','medical'].filter(w=>t.includes(w)).length;
  s=Math.min(s,92); // 100 must be EXTREMELY savage
- if(target&&themes>=5&&struct>=5&&words.length>=28&&savage>=2&&!hits.includes('copy-paste, originality zero'))s=100;
- return{score:Math.max(0,Math.min(100,Math.round(s))),why:hits.join(' • ')||'no target, no punch'};
+ const original=!hits.includes('copy-paste, originality zero');
+ if(target&&themes>=5&&struct>=5&&words.length>=28&&savage>=2&&original)s=100;
+ // BREAKTHROUGH >100: near-impossible. ALL 6 themes, 48+ words, heavy structure,
+ // 4+ savage hits, mostly unique words, original. Caps at 125.
+ const uniq=new Set(words.map(w=>w.toLowerCase().replace(/[^a-z0-9]/g,''))).size;
+ if(s===100&&themes>=6&&struct>=7&&words.length>=48&&savage>=4&&uniq/words.length>=0.55){
+  s=101+Math.min(24,(struct-6)*2+Math.floor((words.length-48)/6)+(savage-3)*3);
+  hits.push('METER BROKEN');
+ }
+ return{score:Math.max(0,Math.min(125,Math.round(s))),why:hits.join(' • ')||'no target, no punch'};
 }
 const ROASTBACK=[
 u=>u+', that roast was so weak Pain just gained confidence. You are the reason the leaderboard needs a basement.',
