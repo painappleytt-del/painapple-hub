@@ -1,60 +1,92 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><style>
 *{margin:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
 body{width:480px;height:320px;overflow:hidden;background:transparent;color:#fff}
-#box{position:relative;width:460px;margin:10px;padding:16px 18px 14px;border-radius:18px;background:linear-gradient(160deg,rgba(35,0,65,.93),rgba(12,0,28,.93));border:3px solid #d4af37;box-shadow:0 0 28px rgba(212,175,55,.45),inset 0 0 30px rgba(139,47,201,.35)}
-#title{font-size:30px;font-weight:900;letter-spacing:1px;color:#ffd75e;text-shadow:0 2px 0 #c00,0 0 14px rgba(255,120,0,.7)}
-#sub{font-size:16px;font-weight:700;color:#e9d5ff;margin:2px 0 10px}
-#track{position:relative;height:42px;border-radius:12px;background:#1a0530;border:2px solid #8b2fc9;overflow:hidden}
-#fill{height:100%;width:0%;background:linear-gradient(90deg,#8b2fc9,#ff2e88,#ff7b00,#ffd75e);transition:width .35s cubic-bezier(.2,1.6,.4,1);box-shadow:0 0 18px #ff7b00}
-#pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;text-shadow:0 2px 4px #000}
-#level{margin-top:9px;font-size:21px;font-weight:900;color:#fff}
-#meta{margin-top:5px;font-size:16px;font-weight:700;color:#ffd75e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#cmd{margin-top:8px;font-size:15px;font-weight:700;color:#cdb4f0}
-#boom{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:54px;font-weight:900;color:#ffd75e;text-shadow:0 0 24px #ff2e88,0 4px 0 #c00;transform:rotate(-6deg);z-index:5;pointer-events:none}
-.shake{animation:shake .5s}
-@keyframes shake{0%,100%{transform:translate(0)}20%{transform:translate(-7px,3px) rotate(-1deg)}40%{transform:translate(7px,-3px) rotate(1deg)}60%{transform:translate(-5px,-2px)}80%{transform:translate(5px,2px)}}
-.pop{animation:pop .3s}
-@keyframes pop{50%{transform:scale(1.06)}}
-.spark{position:absolute;width:9px;height:9px;border-radius:50%;background:#ffd75e;box-shadow:0 0 12px #ff7b00;z-index:4;pointer-events:none}
+#box{position:relative;width:460px;height:300px;margin:10px;padding:14px 18px;border-radius:18px;background:linear-gradient(160deg,rgba(35,0,65,.94),rgba(12,0,28,.94));border:3px solid #d4af37;box-shadow:0 0 28px rgba(212,175,55,.45),inset 0 0 30px rgba(139,47,201,.35);overflow:hidden}
+#title{font-size:29px;font-weight:900;letter-spacing:1px;color:#ffd75e;text-shadow:0 2px 0 #c00,0 0 14px rgba(255,120,0,.7)}
+#sub{font-size:15px;font-weight:700;color:#e9d5ff;margin:1px 0 9px}
+#track{position:relative;height:40px;border-radius:12px;background:#1a0530;border:2px solid #8b2fc9;overflow:hidden}
+#fill{height:100%;width:0%;background:linear-gradient(90deg,#8b2fc9,#ff2e88,#ff7b00,#ffd75e);transition:width .9s cubic-bezier(.2,1.4,.4,1);box-shadow:0 0 18px #ff7b00}
+#pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:900;text-shadow:0 2px 4px #000}
+#verdict{margin-top:8px;font-size:19px;font-weight:900;line-height:1.15;min-height:44px}
+#roast{font-size:14px;font-weight:700;color:#ffd75e;line-height:1.25;min-height:36px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#meta{margin-top:5px;font-size:14px;font-weight:700;color:#cdb4f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#spot{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:radial-gradient(circle at 50% 35%,rgba(255,215,94,.95),rgba(255,46,136,.92) 45%,rgba(60,0,90,.97) 78%);z-index:6}
+#spot .crown{font-size:52px}#spot .who{font-size:40px;font-weight:900;color:#fff;text-shadow:0 3px 0 #c00,0 0 22px #ffd75e;word-break:break-word}
+#spot .what{font-size:17px;font-weight:900;color:#2a004d;margin-top:6px;line-height:1.25}
+#spot .tag{font-size:15px;font-weight:900;letter-spacing:2px;color:#fff;margin-top:10px}
+.shake{animation:shake .6s}@keyframes shake{0%,100%{transform:translate(0)}20%{transform:translate(-8px,3px) rotate(-1deg)}40%{transform:translate(8px,-3px) rotate(1deg)}60%{transform:translate(-6px,-2px)}80%{transform:translate(6px,2px)}}
+.spark{position:absolute;width:10px;height:10px;border-radius:50%;background:#ffd75e;box-shadow:0 0 12px #ff7b00;z-index:7;pointer-events:none}
 </style></head><body>
 <div id="box">
  <div id="title">🔥 ROAST-O-METER</div>
- <div id="sub">How savage was that roast, chat?</div>
- <div id="track"><div id="fill"></div><div id="pct">0%</div></div>
- <div id="level">😴 Weak. Pain survived.</div>
- <div id="meta">👑 Top roaster: —</div>
- <div id="cmd">Type <b>!damn</b> or DAMNNNNN in chat!</div>
- <div id="boom">💥 DAMNNNNN! 💥</div>
+ <div id="sub">Wall-E judges every roast. Hit <b>100</b> = ROAST ROYALTY 👑</div>
+ <div id="track"><div id="fill"></div><div id="pct">0 / 100</div></div>
+ <div id="verdict">😴 Waiting for a roast… Pain is safe. For now.</div>
+ <div id="roast">Type <b>!roast</b> + your best shot at Pain, Bachii, Gielie, West, Burger, Ginx or Slipperman!</div>
+ <div id="meta">👑 Best roast: — &nbsp;•&nbsp; 🏆 Royalty: —</div>
+ <div id="spot"><div class="crown">👑💥👑</div><div class="who" id="spotWho"></div><div class="what" id="spotWhat"></div><div class="tag">100/100 — ROAST ROYALTY!</div></div>
 </div>
 <script>
 (function(){
-let meter=0,total=0,explosions=0;const counts={},cool={};
-const fill=document.getElementById('fill'),pct=document.getElementById('pct'),
-level=document.getElementById('level'),meta=document.getElementById('meta'),
-box=document.getElementById('box'),boom=document.getElementById('boom');
-function label(v){return v>=100?'☠️ PAIN HAS BEEN DESTROYED':v>=80?'🔥🔥 SAVAGE! Chat is cooking him!':v>=60?'🔥 DAMNNNNN territory!':v>=40?'😂 Ouch. That one landed.':v>=20?'👀 Warming up…':v>0?'😏 A little spicy.':'😴 Weak. Pain survived.';}
-function top(){let b='—',n=0;for(const u in counts)if(counts[u]>n){n=counts[u];b=u;}return b+(n?' ('+n+')':'');}
-function render(last){fill.style.width=Math.min(100,meter)+'%';pct.textContent=Math.round(meter)+'%';
- level.textContent=label(meter);
- meta.textContent='👑 Top roaster: '+top()+(last?'  •  last: '+last:'')+'  •  💥 x'+explosions;}
-function sparks(){for(let i=0;i<26;i++){const s=document.createElement('div');s.className='spark';
- s.style.left='230px';s.style.top='150px';box.appendChild(s);
- const a=Math.random()*Math.PI*2,d=90+Math.random()*170;
- s.animate([{transform:'translate(0,0) scale(1)',opacity:1},
-  {transform:'translate('+(Math.cos(a)*d)+'px,'+(Math.sin(a)*d*.7)+'px) scale(0)',opacity:0}],
-  {duration:750+Math.random()*450,easing:'cubic-bezier(.1,.8,.3,1)'}).onfinish=()=>s.remove();}}
-function explode(){explosions++;boom.style.display='flex';box.classList.remove('shake');void box.offsetWidth;
- box.classList.add('shake');sparks();setTimeout(sparks,220);
- setTimeout(()=>{boom.style.display='none';meter=35;render();},2600);}
-function vote(user,amt){const now=Date.now();if(cool[user]&&now-cool[user]<4000)return;cool[user]=now;
- counts[user]=(counts[user]||0)+1;total++;meter=Math.max(0,Math.min(100,meter+amt));
- box.classList.remove('pop');void box.offsetWidth;box.classList.add('pop');render(user);
- if(meter>=100)explode();}
-setInterval(()=>{if(meter>0&&boom.style.display!=='flex'){meter=Math.max(0,meter-0.7);render();}},1000);
-render();
-if(new URLSearchParams(location.search).has('demo')){
- const demo=['Bachii','GielieGif_','westlimited','Burger','Ginx','Slipperman','Bachii','westlimited'];
- demo.forEach((u,i)=>setTimeout(()=>vote(u,13),500+i*650));
+const $=id=>document.getElementById(id);
+let best={user:'—',score:0},royalty='—',spotUntil=0;
+const seen=new Set(),cool={};
+const TARGETS=['painapple','pain','bachii','bacchi','gielie','west','burger','ginx','slipperman','chat'];
+const THEMES={bald:['bald','hair','hairline','forehead','shiny','shine','reflect','filter','dome','scalp','barber','solar','sunglasses'],
+aim:['aim','miss','missed','shoot','shot','bullets','crosshair','wall','walls','accuracy','sniper'],
+scared:['scream','screaming','scared','panic','jump scare','horror','zombie','monster','run','running','hide'],
+skill:['skill','die','died','death','respawn','tutorial','noob','useless','carry','carried','revive','clutch','lag','blame'],
+looks:['face','head','thumb','egg','ugly','mirror','camera','webcam'],
+stream:['stream','viewer','viewers','follow','affiliate','clip','content','chat','watch']};
+const STRUCTURE=['so ','that ','like ','more than','even ','still ','never ','always ','because ','than ','would ','could ','only ','first ','again'];
+const BANNED=/\b(nigg\w*|fagg\w*|retard\w*|kys|kill yourself)\b/i;
+// Wall-E judging approximation: target + themes + structure + length + originality.
+function judge(text){
+ const t=' '+text.toLowerCase()+' ',words=text.trim().split(/\s+/).filter(Boolean);
+ if(BANNED.test(text))return{score:0,why:'disqualified'};
+ let s=0;const hits=[];
+ const target=TARGETS.find(x=>t.includes(x)); if(target){s+=14;hits.push('target locked');}
+ let themes=0;for(const k in THEMES){if(THEMES[k].some(w=>t.includes(w))){themes++;}}
+ s+=Math.min(36,themes*12); if(themes>=2)hits.push(themes+' roast themes');
+ const struct=STRUCTURE.filter(w=>t.includes(w)).length; s+=Math.min(20,struct*5);
+ if(struct>=2)hits.push('proper setup + punchline');
+ if(words.length>=8)s+=8; if(words.length>=14)s+=8; if(words.length>=20)s+=6;
+ if(words.length<5)s-=10;
+ if(/[!?]/.test(text))s+=3;
+ if(text===text.toUpperCase()&&words.length>4)s+=2;
+ const key=text.toLowerCase().replace(/[^a-z0-9 ]/g,'').trim();
+ if(seen.has(key)){s=Math.min(s,25);hits.push('copy-paste, originality zero');}
+ else{seen.add(key);s+=8;hits.push('original');}
+ // Rare perfect: long, targeted, multi-theme, structured, original.
+ if(target&&themes>=3&&struct>=3&&words.length>=16)s=Math.max(s,100);
+ return{score:Math.max(0,Math.min(100,Math.round(s))),why:hits.join(' • ')||'no target, no punch'};
+}
+function verdict(v){return v>=100?'☠️ 100/100! PAIN HAS BEEN DESTROYED!':v>=85?'🔥🔥 SAVAGE! Wall-E felt that one!':v>=70?'🔥 DAMNNNNN! That landed HARD!':v>=55?'😂 Ouch! Proper roast!':v>=40?'👀 Decent. Pain felt a breeze.':v>=25?'😏 Weak sauce. Try harder.':'😴 Pathetic. Pain survived easily.';}
+function sparks(){for(let i=0;i<34;i++){const el=document.createElement('div');el.className='spark';el.style.left='230px';el.style.top='150px';$('box').appendChild(el);
+ const a=Math.random()*Math.PI*2,d=100+Math.random()*190;
+ el.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+(Math.cos(a)*d)+'px,'+(Math.sin(a)*d*.65)+'px) scale(0)',opacity:0}],{duration:800+Math.random()*500,easing:'cubic-bezier(.1,.8,.3,1)'}).onfinish=()=>el.remove();}}
+function spotlight(user,text){royalty=user;spotUntil=Date.now()+30000;
+ $('spotWho').textContent=user;$('spotWhat').textContent='“'+text+'”';
+ $('spot').style.display='flex';$('box').classList.remove('shake');void $('box').offsetWidth;$('box').classList.add('shake');
+ sparks();setTimeout(sparks,250);setTimeout(sparks,550);
+ setTimeout(()=>{if(Date.now()>=spotUntil)$('spot').style.display='none';},30000);}
+function roast(user,text){
+ const now=Date.now();if(cool[user]&&now-cool[user]<15000)return;cool[user]=now;
+ const{score,why}=judge(text);
+ $('fill').style.width=score+'%';$('pct').textContent=score+' / 100';
+ $('verdict').textContent='🤖 Wall-E verdict: '+verdict(score);
+ $('roast').textContent=user+': “'+text+'”  ('+why+')';
+ if(score>best.score)best={user,score};
+ $('meta').textContent='👑 Best roast: '+best.user+' ('+best.score+')  •  🏆 Royalty: '+royalty;
+ if(score>=100)spotlight(user,text);
+ else if(score>=70){$('box').classList.remove('shake');void $('box').offsetWidth;$('box').classList.add('shake');sparks();}
+}
+window.__roast=roast; // demo/testing hook
+const q=new URLSearchParams(location.search);
+if(q.has('demo')){
+ setTimeout(()=>roast('Ginx','pain bald lol'),600);
+ setTimeout(()=>roast('Bachii','Pain aims so bad the walls started dodging because even they are scared'),3200);
+ setTimeout(()=>roast('westlimited','Pain is so bald his forehead reflects the studio lights like a solar panel, his aim is so bad the zombies feel safe, and he screams so loud even the monster asks him to keep it down'),6500);
 }
 function connect(){const ws=new WebSocket('wss://irc-ws.chat.twitch.tv:443');
 ws.onopen=()=>{ws.send('CAP REQ :twitch.tv/tags');ws.send('NICK justinfan'+Math.floor(Math.random()*99999));ws.send('JOIN #painapple_tv');};
@@ -62,10 +94,9 @@ ws.onmessage=e=>{e.data.split('\r\n').forEach(line=>{
  if(line.startsWith('PING')){ws.send('PONG :tmi.twitch.tv');return;}
  const m=line.match(/^@([^ ]+) :([^!]+)![^ ]+ PRIVMSG #[^ ]+ :(.*)$/);if(!m)return;
  const dn=(m[1].match(/display-name=([^;]*)/)||[])[1]||m[2];
- const user=decodeURIComponent(dn),t=m[3].trim().toLowerCase();
- if(t.startsWith('!damn')||/^da+m+n+!*$/.test(t)||t.includes('damnnn'))vote(user,12);
- else if(t.startsWith('!roast'))vote(user,8);
- else if(t.startsWith('!weak'))vote(user,-10);
+ const user=decodeURIComponent(dn),raw=m[3].trim(),t=raw.toLowerCase();
+ if(t.startsWith('!roast '))roast(user,raw.slice(7).trim());
+ else if(TARGETS.some(x=>t.includes(x))&&Object.values(THEMES).flat().some(w=>t.includes(w))&&raw.split(/\s+/).length>=6)roast(user,raw);
 });};
 ws.onclose=()=>setTimeout(connect,3000);}
 connect();
