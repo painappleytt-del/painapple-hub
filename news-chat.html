@@ -1,14 +1,52 @@
-<!DOCTYPE html><html><head><meta charset=utf-8><style>
-*{margin:0;box-sizing:border-box;font-family:Arial}body{width:1920px;height:57px;overflow:hidden;color:#fff;background:transparent}
-#chatbar{position:absolute;left:0;right:0;bottom:0;height:57px;background:linear-gradient(90deg,rgba(42,0,80,.94),rgba(75,0,130,.94),rgba(42,0,80,.94));border-top:3px solid #d4af37;display:flex;align-items:center;overflow:hidden}
-#chatlabel{background:#c00;font-weight:900;font-size:26px;letter-spacing:2px;padding:15px 24px;white-space:nowrap;z-index:2}
-#chattrack{display:flex;gap:60px;white-space:nowrap;animation:chatscroll 30s linear infinite;padding-left:40px}
-@keyframes chatscroll{to{transform:translateX(-50%)}}
-.cmsg{font-size:28px}.cuser{font-weight:900;color:#ffd75e}.cbadge{background:#c00;border-radius:5px;padding:1px 8px;font-size:16px;font-weight:900;margin-right:8px}.csub{background:#8b2fc9}.cmod{background:#0a0}
-</style></head><body><div id=chatbar><div id=chatlabel>CHAT</div><div id=chattrack></div></div>
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{width:760px;height:420px;overflow:hidden;color:#fff;background:transparent}
+#panel{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:10px}
+#label{align-self:flex-start;background:#c00;font-weight:900;font-size:22px;letter-spacing:3px;padding:5px 18px;border-radius:8px 8px 0 0;border:2px solid #d4af37;border-bottom:none}
+.msg{background:linear-gradient(90deg,rgba(42,0,80,.94),rgba(75,0,130,.90));border-left:5px solid #d4af37;border-radius:8px;padding:9px 14px;font-size:26px;line-height:1.25;word-wrap:break-word;box-shadow:0 3px 10px rgba(0,0,0,.45);animation:in .35s ease-out;transition:opacity 1s}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.msg.fading{opacity:0}
+.user{font-weight:900;color:#ffd75e}
+.badge{background:#c00;border-radius:5px;padding:1px 8px;font-size:15px;font-weight:900;margin-right:8px;vertical-align:2px}
+.sub{background:#8b2fc9}.mod{background:#0a0}
+</style></head><body><div id="panel"><div id="label">CHAT</div><div id="msgs"></div></div>
 <script>
-(function(){const track=document.getElementById('chattrack');let msgs=[];
-function render(){const html=msgs.map(m=>{let b='';if(m.tags.includes('broadcaster'))b+='<span class="cbadge">HOST</span>';if(m.tags.includes('moderator'))b+='<span class="cbadge cmod">MOD</span>';if(m.tags.includes('subscriber'))b+='<span class="cbadge csub">SUB</span>';const d=document.createElement('span');d.className='cmsg';d.innerHTML=b+'<span class="cuser"></span> <span></span>';d.querySelector('.cuser').textContent=m.u+':';d.children[d.children.length-1].textContent=m.t;return d.outerHTML;}).join('');track.innerHTML=html+html;track.style.animationDuration=Math.max(18,msgs.length*7)+'s';}
-function connect(){const ws=new WebSocket('wss://irc-ws.chat.twitch.tv:443');ws.onopen=()=>{ws.send('CAP REQ :twitch.tv/tags');ws.send('NICK justinfan'+Math.floor(Math.random()*99999));ws.send('JOIN #painapple_tv');};ws.onmessage=e=>{e.data.split('\r\n').forEach(line=>{if(line.startsWith('PING')){ws.send('PONG :tmi.twitch.tv');return;}const m=line.match(/^@([^ ]+) :([^!]+)![^ ]+ PRIVMSG #[^ ]+ :(.*)$/);if(m){const dn=(m[1].match(/display-name=([^;]*)/)||[])[1]||m[2];msgs.push({u:decodeURIComponent(dn),t:m[3],tags:m[1]});if(msgs.length>12)msgs=msgs.slice(-12);render();}});};ws.onclose=()=>setTimeout(connect,3000);}
-connect();})();
+(function(){
+const box=document.getElementById('msgs');
+const MAX=6, MIN_MS=20000, LIFE_MS=90000;
+let queue=[];
+function badges(tags){let b='';if(tags.includes('broadcaster'))b+='<span class="badge">HOST</span>';if(tags.includes('moderator'))b+='<span class="badge mod">MOD</span>';if(tags.includes('subscriber'))b+='<span class="badge sub">SUB</span>';return b;}
+function show(m){
+  const d=document.createElement('div');d.className='msg';d.dataset.t=Date.now();
+  d.innerHTML=badges(m.tags)+'<span class="user"></span> <span class="text"></span>';
+  d.querySelector('.user').textContent=m.u+':';
+  d.querySelector('.text').textContent=m.t;
+  box.appendChild(d);
+  setTimeout(()=>{d.classList.add('fading');setTimeout(()=>{d.remove();pump();},1000);},LIFE_MS);
+}
+function pump(){
+  while(queue.length && box.children.length<MAX) show(queue.shift());
+  if(queue.length && box.children.length>=MAX){
+    const oldest=box.children[0], age=Date.now()-+oldest.dataset.t;
+    if(age>=MIN_MS){oldest.classList.add('fading');setTimeout(()=>{oldest.remove();pump();},600);}
+    else setTimeout(pump,MIN_MS-age+50);
+  }
+}
+function add(u,t,tags){queue.push({u:u,t:t,tags:tags||''});pump();}
+if(new URLSearchParams(location.search).has('demo')){
+  add('GielieGif_','hallo Pain!','moderator');
+  setTimeout(()=>add('Bachii','that zombie scared me too 😱','subscriber'),700);
+  setTimeout(()=>add('westlimited','clip it!!',''),1400);
+  setTimeout(()=>add('painapple_tv','welcome everyone, 2 followers from Affiliate!','broadcaster'),2100);
+}
+function connect(){const ws=new WebSocket('wss://irc-ws.chat.twitch.tv:443');
+ws.onopen=()=>{ws.send('CAP REQ :twitch.tv/tags');ws.send('NICK justinfan'+Math.floor(Math.random()*99999));ws.send('JOIN #painapple_tv');};
+ws.onmessage=e=>{e.data.split('\r\n').forEach(line=>{
+  if(line.startsWith('PING')){ws.send('PONG :tmi.twitch.tv');return;}
+  const m=line.match(/^@([^ ]+) :([^!]+)![^ ]+ PRIVMSG #[^ ]+ :(.*)$/);
+  if(m){const dn=(m[1].match(/display-name=([^;]*)/)||[])[1]||m[2];
+    add(decodeURIComponent(dn),m[3],m[1]);}});};
+ws.onclose=()=>setTimeout(connect,3000);}
+connect();
+})();
 </script></body></html>
