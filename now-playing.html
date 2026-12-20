@@ -2,10 +2,10 @@
 <style>
  html,body{margin:0;background:transparent;overflow:hidden;font-family:Arial,Helvetica,sans-serif}
  #pill{position:absolute;top:0;right:0;display:flex;align-items:center;gap:14px;
-  background:rgba(10,8,18,.78);border:2px solid rgba(255,190,40,.9);border-radius:18px;
+  background:rgba(10,8,18,.82);border:2px solid rgba(255,190,40,.9);border-radius:18px;
   padding:14px 22px 14px 18px;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.45);
-  opacity:0;transition:opacity .6s}
- #pill.show{opacity:1}
+  opacity:0;transform:translateX(30px);transition:opacity .6s,transform .6s}
+ #pill.show{opacity:1;transform:none}
  .dot{width:14px;height:14px;border-radius:50%;background:#ff3b30;flex:none;animation:pulse 1.6s infinite}
  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
  .label{font-size:17px;letter-spacing:3px;color:#ffbe28;font-weight:700;line-height:1}
@@ -13,17 +13,27 @@
 </style></head><body>
 <div id="pill"><div class="dot"></div><div><div class="label">NOW PLAYING</div><div class="game" id="game"></div></div></div>
 <script>
+// Pops up for 10 seconds every 15 minutes (and once on load / game change).
 const pill=document.getElementById('pill'),gameEl=document.getElementById('game');
-let current='';
-async function update(){
+let current='',hideTimer=null;
+function pop(){
+  if(!current)return;
+  pill.classList.add('show');
+  clearTimeout(hideTimer);
+  hideTimer=setTimeout(()=>pill.classList.remove('show'),10000);
+}
+async function fetchGame(first){
   try{
     const r=await fetch('stream-info.json?t='+Date.now(),{cache:'no-store'});
     if(!r.ok)throw 0;
     const d=await r.json();
     const game=(d.game||'').trim();
-    if(game&&game!==current){current=game;gameEl.textContent=game;pill.classList.add('show');}
-    if(!game){current='';pill.classList.remove('show');}
-  }catch(e){/* keep last game on screen */}
+    if(game&&game!==current){current=game;gameEl.textContent=game;pop();}
+    else if(first&&game)pop();
+    if(!game)current='';
+  }catch(e){/* keep last game */}
 }
-update();setInterval(update,10000);
+fetchGame(true);
+setInterval(()=>fetchGame(false),30000);          // pick up package game changes
+setInterval(pop,15*60*1000);                      // pop up every 15 minutes
 </script></body></html>
