@@ -1,66 +1,128 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PainApple Chat — Twitch + YouTube</title>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PainApple Chat — Twitch + YouTube combined</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  html, body { height:100%; background:#0e0e10; color:#efeff1;
-    font-family: Arial, Helvetica, sans-serif; overflow:hidden; }
-  body { display:flex; flex-direction:column; }
-  .panel { display:flex; flex-direction:column; min-height:0; }
-  .panel.twitch { flex:1 1 50%; }
-  .panel.youtube { flex:1 1 50%; border-top:2px solid #2a2a2e; }
-  .label { flex:0 0 auto; display:flex; align-items:center; gap:8px;
-    padding:5px 10px; font-size:13px; font-weight:900; letter-spacing:1.5px;
-    text-transform:uppercase; user-select:none; }
-  .label .dot { width:9px; height:9px; border-radius:50%; flex:0 0 auto; }
-  .twitch .label { background:#1f1f23; color:#bf94ff; }
-  .twitch .dot { background:#9146ff; }
-  .youtube .label { background:#1f1f23; color:#ff6b6b; }
-  .youtube .dot { background:#ff0000; }
-  .label a { margin-left:auto; color:#adadb8; font-size:11px; font-weight:700;
-    letter-spacing:.5px; text-decoration:none; text-transform:none; }
-  .label a:hover { color:#fff; text-decoration:underline; }
-  iframe { flex:1 1 auto; width:100%; min-height:0; border:0; background:#0e0e10; }
-</style>
-</head>
-<body>
-  <section class="panel twitch">
-    <div class="label"><span class="dot"></span>Twitch Chat
-      <a id="twitch-open" target="_blank" rel="noopener">open &#8599;</a></div>
-    <iframe id="twitch-frame" title="Twitch chat — painapple_tv"
-      referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-  </section>
-  <section class="panel youtube">
-    <div class="label"><span class="dot"></span>YouTube Chat
-      <a id="youtube-open" target="_blank" rel="noopener">open &#8599;</a></div>
-    <iframe id="youtube-frame" title="YouTube live chat — ThePainApple"
-      referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-  </section>
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:#0e0e10;color:#efeff1;font-family:Arial,Helvetica,sans-serif}
+body{display:flex;flex-direction:column}
+header{flex:0 0 auto;display:flex;gap:10px;align-items:center;padding:7px 10px;background:#1f1f23;font-size:12px;font-weight:700}
+.dot{width:8px;height:8px;border-radius:50%;background:#777;display:inline-block;margin-right:4px}
+.on{background:#00c853}.warn{background:#ffb300}.off{background:#e53935}
+header button{margin-left:auto;background:#2a2a2e;color:#fff;border:1px solid #444;border-radius:6px;padding:4px 8px;cursor:pointer}
+#feed{flex:1;overflow-y:auto;padding:8px 10px;font-size:14px;line-height:1.45}
+.msg{padding:2px 0;word-wrap:break-word}
+.badge{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.5px;border-radius:4px;padding:1px 5px;margin-right:6px;vertical-align:1px}
+.tw{background:#9146ff;color:#fff}.yt{background:#ff0000;color:#fff}
+.name{font-weight:700}.sys{color:#adadb8;font-style:italic}
+footer{flex:0 0 auto;display:flex;gap:6px;padding:8px;background:#1f1f23}
+footer a{flex:1;text-align:center;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:8px;border-radius:6px}
+footer a.tw2{background:#9146ff}footer a.yt2{background:#c00}
+#setup{display:none;padding:10px;background:#18181b;border-bottom:1px solid #333;font-size:13px}
+#setup input{width:100%;padding:8px;margin:6px 0;background:#0e0e10;color:#fff;border:1px solid #444;border-radius:6px}
+#setup button{background:#9146ff;color:#fff;border:0;border-radius:6px;padding:8px 14px;font-weight:700;cursor:pointer}
+</style></head><body>
+<header><span><span id="tw-dot" class="dot"></span>Twitch</span>
+<span><span id="yt-dot" class="dot"></span>YouTube</span>
+<button id="gear" title="YouTube API key setup">⚙ YouTube key</button></header>
+<div id="setup">
+<b>YouTube needs a free API key once</b> (Twitch needs nothing).<br>
+Google Cloud → enable “YouTube Data API v3” → Credentials → API key → restrict it to YouTube Data API v3 + this site. Paste it here — it is stored only in this dock's browser storage, never sent anywhere except Google.
+<input id="key" type="password" placeholder="AIza…">
+<button id="save">Save &amp; connect YouTube</button>
+</div>
+<div id="feed"></div>
+<footer>
+<a class="tw2" target="_blank" rel="noopener" href="https://www.twitch.tv/popout/painapple_tv/chat?darkpopout">Type in Twitch ↗</a>
+<a class="yt2" id="yt-open" target="_blank" rel="noopener">Type in YouTube ↗</a>
+</footer>
 <script>
-(function () {
-  var params = new URLSearchParams(location.search);
-  // YouTube live video ID changes per stream: chat.html?v=VIDEO_ID
-  var v = params.get('v') || 'JhRvjIo-6u0';
-  if (!/^[A-Za-z0-9_-]{6,20}$/.test(v)) v = 'JhRvjIo-6u0';
-  var host = location.hostname || 'painappleytt-del.github.io';
+(function(){
+var params=new URLSearchParams(location.search);
+var videoId=params.get('v')||'JhRvjIo-6u0';
+if(!/^[A-Za-z0-9_-]{6,20}$/.test(videoId))videoId='JhRvjIo-6u0';
+document.getElementById('yt-open').href='https://www.youtube.com/live_chat?v='+videoId+'&is_popout=1';
+var feed=document.getElementById('feed');
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function add(platform,name,color,text,sys){
+  var nearBottom=feed.scrollHeight-feed.scrollTop-feed.clientHeight<120;
+  var div=document.createElement('div');div.className='msg'+(sys?' sys':'');
+  div.innerHTML='<span class="badge '+(platform==='Twitch'?'tw':'yt')+'">'+(platform==='Twitch'?'TWITCH':'YOUTUBE')+'</span>'+
+    (name?'<span class="name" style="color:'+esc(color||'#fff')+'">'+esc(name)+'</span>: ':'')+esc(text);
+  feed.appendChild(div);
+  while(feed.children.length>400)feed.removeChild(feed.firstChild);
+  if(nearBottom)feed.scrollTop=feed.scrollHeight;
+}
+function dot(id,cls){document.getElementById(id).className='dot '+cls}
 
-  // Twitch chat embed needs the embedding domain as ?parent=
-  document.getElementById('twitch-frame').src =
-    'https://www.twitch.tv/embed/painapple_tv/chat?parent=' +
-    encodeURIComponent(host) + '&darkpopout';
-  document.getElementById('twitch-open').href =
-    'https://www.twitch.tv/popout/painapple_tv/chat?darkpopout';
+/* ---- Twitch: anonymous IRC read, no login, no key ---- */
+function twitch(){
+  var ws=new WebSocket('wss://irc-ws.chat.twitch.tv:443');
+  ws.onopen=function(){
+    ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands');
+    ws.send('PASS SCHMOOPIIE');
+    ws.send('NICK justinfan'+Math.floor(10000+Math.random()*89999));
+    ws.send('JOIN #painapple_tv');
+  };
+  ws.onmessage=function(ev){
+    ev.data.split('\r\n').forEach(function(line){
+      if(!line)return;
+      if(line.indexOf('PING')===0){ws.send('PONG :tmi.twitch.tv');return}
+      if(line.indexOf(' 366 ')!==-1){dot('tw-dot','on');add('Twitch','','','connected — reading painapple_tv',true);return}
+      var m=line.match(/^(?:@([^ ]+) )?:([^!]+)![^ ]+ PRIVMSG #[^ ]+ :(.*)$/);
+      if(!m)return;
+      var tags={};(m[1]||'').split(';').forEach(function(t){var i=t.indexOf('=');tags[t.slice(0,i)]=t.slice(i+1)});
+      add('Twitch',tags['display-name']||m[2],tags.color||'#bf94ff',m[3]);
+    });
+  };
+  ws.onclose=function(){dot('tw-dot','off');setTimeout(twitch,5000)};
+  ws.onerror=function(){try{ws.close()}catch(e){}};
+}
+twitch();
 
-  // YouTube live chat embed needs ?embed_domain=
-  document.getElementById('youtube-frame').src =
-    'https://www.youtube.com/live_chat?v=' + encodeURIComponent(v) +
-    '&embed_domain=' + encodeURIComponent(host);
-  document.getElementById('youtube-open').href =
-    'https://www.youtube.com/live_chat?v=' + encodeURIComponent(v) + '&is_popout=1';
+/* ---- YouTube: official Data API v3 polling, free quota ---- */
+var ytTimer=null;
+function youtube(key){
+  if(!key){dot('yt-dot','warn');add('YouTube','','','not connected — tap ⚙ YouTube key above (free, once). Twitch is already live in this feed.',true);return}
+  dot('yt-dot','warn');
+  fetch('https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails&id='+videoId+'&key='+encodeURIComponent(key))
+  .then(function(r){return r.json()}).then(function(j){
+    var item=j.items&&j.items[0];
+    var chatId=item&&item.liveStreamingDetails&&item.liveStreamingDetails.activeLiveChatId;
+    if(!chatId){dot('yt-dot','off');add('YouTube','','','no active live chat on video '+videoId+' — is the stream live, and is ?v= the current video ID?',true);return}
+    dot('yt-dot','on');add('YouTube','','','connected — polling live chat',true);
+    var pageToken='';
+    (function poll(){
+      var url='https://www.googleapis.com/youtube/v3/liveChat/messages?part=snippet,authorDetails&liveChatId='+
+        encodeURIComponent(chatId)+'&maxResults=200&key='+encodeURIComponent(key)+
+        (pageToken?'&pageToken='+encodeURIComponent(pageToken):'');
+      fetch(url).then(function(r){return r.json()}).then(function(j){
+        if(j.error){dot('yt-dot','off');add('YouTube','','','API error: '+(j.error.message||j.error.code),true);return}
+        pageToken=j.nextPageToken||pageToken;
+        (j.items||[]).forEach(function(it){
+          var s=it.snippet||{},a=it.authorDetails||{};
+          if(s.displayMessage)add('YouTube',a.displayName||'?',a.isChatOwner?'#ffd600':(a.isChatModerator?'#5e84f1':'#ff8a80'),s.displayMessage);
+        });
+        /* min 10s between polls: 5 quota units each, 10,000/day free.
+           3h stream at 10s = ~5,400 units — inside the free quota. */
+        ytTimer=setTimeout(poll,Math.max(j.pollingIntervalMillis||10000,10000));
+      }).catch(function(){ytTimer=setTimeout(poll,15000)});
+    })();
+  }).catch(function(){dot('yt-dot','off');add('YouTube','','','could not reach YouTube API',true)});
+}
+var saved='';
+try{saved=localStorage.getItem('painapple-yt-key')||''}catch(e){}
+youtube(saved);
+document.getElementById('gear').onclick=function(){
+  var s=document.getElementById('setup');
+  s.style.display=s.style.display==='block'?'none':'block';
+};
+document.getElementById('save').onclick=function(){
+  var k=document.getElementById('key').value.trim();
+  if(!k)return;
+  try{localStorage.setItem('painapple-yt-key',k)}catch(e){}
+  document.getElementById('setup').style.display='none';
+  if(ytTimer)clearTimeout(ytTimer);
+  youtube(k);
+};
 })();
-</script>
-</body>
-</html>
+</script></body></html>
