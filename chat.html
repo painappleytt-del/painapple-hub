@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PainApple Chat — Twitch + YouTube</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; background:#0e0e10; color:#efeff1;
+    font-family: Arial, Helvetica, sans-serif; overflow:hidden; }
+  body { display:flex; flex-direction:column; }
+  .panel { display:flex; flex-direction:column; min-height:0; }
+  .panel.twitch { flex:1 1 50%; }
+  .panel.youtube { flex:1 1 50%; border-top:2px solid #2a2a2e; }
+  .label { flex:0 0 auto; display:flex; align-items:center; gap:8px;
+    padding:5px 10px; font-size:13px; font-weight:900; letter-spacing:1.5px;
+    text-transform:uppercase; user-select:none; }
+  .label .dot { width:9px; height:9px; border-radius:50%; flex:0 0 auto; }
+  .twitch .label { background:#1f1f23; color:#bf94ff; }
+  .twitch .dot { background:#9146ff; }
+  .youtube .label { background:#1f1f23; color:#ff6b6b; }
+  .youtube .dot { background:#ff0000; }
+  .label a { margin-left:auto; color:#adadb8; font-size:11px; font-weight:700;
+    letter-spacing:.5px; text-decoration:none; text-transform:none; }
+  .label a:hover { color:#fff; text-decoration:underline; }
+  iframe { flex:1 1 auto; width:100%; min-height:0; border:0; background:#0e0e10; }
+</style>
+</head>
+<body>
+  <section class="panel twitch">
+    <div class="label"><span class="dot"></span>Twitch Chat
+      <a id="twitch-open" target="_blank" rel="noopener">open &#8599;</a></div>
+    <iframe id="twitch-frame" title="Twitch chat — painapple_tv"
+      referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+  </section>
+  <section class="panel youtube">
+    <div class="label"><span class="dot"></span>YouTube Chat
+      <a id="youtube-open" target="_blank" rel="noopener">open &#8599;</a></div>
+    <iframe id="youtube-frame" title="YouTube live chat — ThePainApple"
+      referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+  </section>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  // YouTube live video ID changes per stream: chat.html?v=VIDEO_ID
+  var v = params.get('v') || 'JhRvjIo-6u0';
+  if (!/^[A-Za-z0-9_-]{6,20}$/.test(v)) v = 'JhRvjIo-6u0';
+  var host = location.hostname || 'painappleytt-del.github.io';
+
+  // Twitch chat embed needs the embedding domain as ?parent=
+  document.getElementById('twitch-frame').src =
+    'https://www.twitch.tv/embed/painapple_tv/chat?parent=' +
+    encodeURIComponent(host) + '&darkpopout';
+  document.getElementById('twitch-open').href =
+    'https://www.twitch.tv/popout/painapple_tv/chat?darkpopout';
+
+  // YouTube live chat embed needs ?embed_domain=
+  document.getElementById('youtube-frame').src =
+    'https://www.youtube.com/live_chat?v=' + encodeURIComponent(v) +
+    '&embed_domain=' + encodeURIComponent(host);
+  document.getElementById('youtube-open').href =
+    'https://www.youtube.com/live_chat?v=' + encodeURIComponent(v) + '&is_popout=1';
+})();
+</script>
+</body>
+</html>
