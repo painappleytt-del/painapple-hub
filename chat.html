@@ -31,7 +31,8 @@ Google Cloud → enable “YouTube Data API v3” → Credentials → API key �
 <button id="save">Save &amp; connect YouTube</button>
 </div>
 <div id="feed"></div>
-<iframe id="yt-frame" title="YouTube live chat" style="display:none;flex:1;width:100%;border:0;background:#0e0e10"></iframe>
+<div id="yt-label" style="display:none;flex:0 0 auto;padding:5px 10px;background:#1f1f23;font-size:11px;font-weight:900;letter-spacing:.5px"><span class="badge yt">YOUTUBE</span> live chat below — empty means nobody has typed yet</div>
+<iframe id="yt-frame" title="YouTube live chat" style="display:none;flex:1;min-height:180px;width:100%;border:0;background:#0e0e10"></iframe>
 <footer>
 <a class="tw2" target="_blank" rel="noopener" href="https://www.twitch.tv/popout/painapple_tv/chat?darkpopout">Type in Twitch ↗</a>
 <a class="yt2" id="yt-open" target="_blank" rel="noopener">Type in YouTube ↗</a>
@@ -68,7 +69,8 @@ function twitch(){
     ev.data.split('\r\n').forEach(function(line){
       if(!line)return;
       if(line.indexOf('PING')===0){ws.send('PONG :tmi.twitch.tv');return}
-      if(line.indexOf(' 366 ')!==-1){dot('tw-dot','on');add('Twitch','','','connected — reading painapple_tv',true);return}
+      if(line.indexOf(' 366 ')!==-1){dot('tw-dot','on');add('Twitch','','','connected — reading painapple_tv. Only NEW messages show (no history); empty = nobody has typed yet.',true);return}
+      if(line.indexOf(' ROOMSTATE ')!==-1){var fm=line.match(/followers-only=(-?\d+)/);if(fm&&+fm[1]>0)add('Twitch','','','note: followers-only chat is ON ('+fm[1]+' min) — new viewers cannot type yet.',true);return}
       var m=line.match(/^(?:@([^ ]+) )?:([^!]+)![^ ]+ PRIVMSG #[^ ]+ :(.*)$/);
       if(!m)return;
       var tags={};(m[1]||'').split(';').forEach(function(t){var i=t.indexOf('=');tags[t.slice(0,i)]=t.slice(i+1)});
@@ -83,7 +85,7 @@ twitch();
 /* ---- YouTube: official Data API v3 polling, free quota ---- */
 var ytTimer=null;
 function youtube(key){
-  if(!key){dot('yt-dot','on');var f=document.getElementById('yt-frame');f.src='https://www.youtube.com/live_chat?v='+videoId+'&embed_domain='+location.hostname;f.style.display='block';feed.style.flex='0 0 45%';add('YouTube','','','connected below — no key needed. Add ⚙ key later for one merged feed.',true);return}
+  if(!key){dot('yt-dot','warn');var f=document.getElementById('yt-frame');document.getElementById('yt-label').style.display='block';f.onload=function(){dot('yt-dot','on')};f.src='https://www.youtube.com/live_chat?v='+videoId+'&embed_domain='+location.hostname;f.style.display='block';feed.style.flex='0 0 45%';add('YouTube','','','loading live chat for '+videoId+' below — if it stays blank, tap Type in YouTube. Add ⚙ key later for one merged feed.',true);return}
   dot('yt-dot','warn');
   fetch('https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails&id='+videoId+'&key='+encodeURIComponent(key))
   .then(function(r){return r.json()}).then(function(j){
