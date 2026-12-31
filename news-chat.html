@@ -8,16 +8,18 @@ body{width:1920px;height:57px;overflow:hidden;color:#fff;background:transparent}
 .user{font-weight:900;color:#ffd75e}
 .badge{background:#c00;border-radius:5px;padding:1px 8px;font-size:16px;font-weight:900;margin-right:8px;vertical-align:2px}
 .sub{background:#8b2fc9}.mod{background:#0a0}
+.plat{border-radius:5px;padding:1px 8px;font-size:16px;font-weight:900;margin-right:8px;vertical-align:2px}
+.tw{background:#9146ff}.yt{background:#f00}
 </style></head><body><div id="chatbar"><div id="chatlabel">CHAT</div><div id="viewport"></div></div>
 <script>
 (function(){
 const vp=document.getElementById('viewport');
 const SPEED=150, GAP=70; // px per second, px between messages in the ticker
 let items=[], last=performance.now();
-function badges(tags){let b='';if(tags.includes('broadcaster'))b+='<span class="badge">HOST</span>';if(tags.includes('moderator'))b+='<span class="badge mod">MOD</span>';if(tags.includes('subscriber'))b+='<span class="badge sub">SUB</span>';return b;}
-function add(u,t,tags){
+function badges(tags){let b='';if(tags.includes('broadcaster')||tags.includes('HOST'))b+='<span class="badge">HOST</span>';if(tags.includes('moderator')||tags.includes('MOD'))b+='<span class="badge mod">MOD</span>';if(tags.includes('subscriber')||tags.includes('MEMBER'))b+='<span class="badge sub">SUB</span>';return b;}
+function add(u,t,tags,plat){
   const d=document.createElement('span');d.className='msg';
-  d.innerHTML=badges(tags||'')+'<span class="user"></span> <span class="text"></span><span style="color:#d4af37"> &nbsp;+++&nbsp; </span>';
+  d.innerHTML='<span class="plat '+(plat==='yt'?'yt':'tw')+'">'+(plat==='yt'?'YOUTUBE':'TWITCH')+'</span>'+badges(tags||'')+'<span class="user"></span> <span class="text"></span><span style="color:#d4af37"> &nbsp;+++&nbsp; </span>';
   d.querySelector('.user').textContent=u+':';
   d.querySelector('.text').textContent=t;
   vp.appendChild(d);
@@ -41,7 +43,36 @@ if(new URLSearchParams(location.search).has('demo')){
   setTimeout(()=>add('Bachii','that zombie scared me too','subscriber'),800);
   setTimeout(()=>add('westlimited','clip it!!',''),1600);
   setTimeout(()=>add('painapple_tv','welcome everyone, 2 followers from Affiliate!','broadcaster'),2400);
+  setTimeout(()=>add('@viewer','watching on YouTube!','','yt'),3200);
 }
+/* ---- YouTube: same ticker, via painapple-yt-chat worker (no key/login).
+   Video ID: ?v= in the OBS source URL, else the default below.
+   STREAM PACKAGE: update the default (or ?v=) to the new stream video. ---- */
+(function(){
+  const params=new URLSearchParams(location.search);
+  let vid=params.get('v')||'3yTzNFLDrFE';
+  if(!/^[A-Za-z0-9_-]{11}$/.test(vid))vid='3yTzNFLDrFE';
+  const seen=new Set();
+  function poll(key,cont){
+    fetch('https://painapple-yt-chat.painapple.workers.dev/poll?k='+encodeURIComponent(key)+'&c='+encodeURIComponent(cont))
+    .then(r=>r.json()).then(j=>{
+      if(j.error){setTimeout(init,30000);return;}
+      (j.messages||[]).forEach(m=>{
+        if(m.id){if(seen.has(m.id))return;seen.add(m.id);if(seen.size>500)seen.delete(seen.values().next().value);}
+        if(m.text)add(m.name,m.text,m.badges||'','yt');
+      });
+      setTimeout(()=>poll(key,j.continuation),j.timeoutMs||5000);
+    }).catch(()=>setTimeout(()=>poll(key,cont),15000));
+  }
+  function init(){
+    fetch('https://painapple-yt-chat.painapple.workers.dev/?v='+vid)
+    .then(r=>r.json()).then(j=>{
+      if(j.error){setTimeout(init,60000);return;}
+      poll(j.key,j.continuation);
+    }).catch(()=>setTimeout(init,60000));
+  }
+  init();
+})();
 function connect(){const ws=new WebSocket('wss://irc-ws.chat.twitch.tv:443');
 ws.onopen=()=>{ws.send('CAP REQ :twitch.tv/tags');ws.send('NICK justinfan'+Math.floor(Math.random()*99999));ws.send('JOIN #painapple_tv');};
 ws.onmessage=e=>{e.data.split('\r\n').forEach(line=>{
