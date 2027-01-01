@@ -50,8 +50,8 @@ if(new URLSearchParams(location.search).has('demo')){
    STREAM PACKAGE: update the default (or ?v=) to the new stream video. ---- */
 (function(){
   const params=new URLSearchParams(location.search);
-  let vid=params.get('v')||'3yTzNFLDrFE';
-  if(!/^[A-Za-z0-9_-]{11}$/.test(vid))vid='3yTzNFLDrFE';
+  let vid=params.get('v')||'NvC6WgoQHH4';
+  if(!/^[A-Za-z0-9_-]{11}$/.test(vid))vid='NvC6WgoQHH4';
   const seen=new Set();
   function poll(key,cont){
     fetch('https://painapple-yt-chat.painapple.workers.dev/poll?k='+encodeURIComponent(key)+'&c='+encodeURIComponent(cont))
